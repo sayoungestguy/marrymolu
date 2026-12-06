@@ -15,10 +15,10 @@
   --color-gold: #b8954f;
 }
 
-/* Fonts reference next/font variables set on <body>, so resolve them at use site. */
+/* Fonts are self-hosted via @fontsource (imported in layout.tsx). */
 @theme inline {
-  --font-sans: var(--font-karla), system-ui, sans-serif;
-  --font-display: var(--font-cormorant), Georgia, serif;
+  --font-sans: "Karla", system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-karla), system-ui, sans-serif;
+  font-family: "Karla", system-ui, sans-serif;
 }
 
 /* Cormorant defaults to old-style numerals ("12" reads "I2"); the font shorthand resets
