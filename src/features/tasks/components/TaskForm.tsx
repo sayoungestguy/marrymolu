@@ -61,8 +61,8 @@ export function TaskForm({
           <legend className={ui.label}>Tags</legend>
           <div className="flex flex-wrap gap-2">
             {tags.map((t) => (
-              <label key={t.externalId} className={`flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm has-[:checked]:ring-2 has-[:checked]:ring-primary ${TAG_CLASSES[t.color]}`}>
-                <input type="checkbox" name="tags" value={t.externalId} defaultChecked={selected.has(t.externalId)} className="accent-primary" />
+              <label key={t.externalId} className={`flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm has-[:checked]:ring-2 has-[:checked]:ring-accent ${TAG_CLASSES[t.color]}`}>
+                <input type="checkbox" name="tags" value={t.externalId} defaultChecked={selected.has(t.externalId)} className="accent-accent" />
                 {t.name}
               </label>
             ))}

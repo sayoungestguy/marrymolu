@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function Home() {
   return (
     <main className="min-h-dvh flex flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1 className="font-display text-5xl text-primary">MarryMoLu</h1>
+      <h1 className="text-6xl font-display font-medium italic text-primary dark:text-foreground">MarryMoLu</h1>
       <p className="max-w-md text-muted">
         Plan your wedding together: tasks, seating, volunteers and photoshoots, on any device.
       </p>

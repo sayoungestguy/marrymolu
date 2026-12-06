@@ -1,14 +1,14 @@
 import type { TagColor } from "@/features/tasks/types";
 
 export const TAG_CLASSES: Record<TagColor, string> = {
-  rose: "bg-[#f6dde0] text-[#7a3b43]",
-  sage: "bg-[#dde8e0] text-[#3d5544]",
-  gold: "bg-[#f3e7d0] text-[#6e5524]",
-  lavender: "bg-[#e7e0f3] text-[#4f3f73]",
-  sky: "bg-[#dbe9f5] text-[#2f5372]",
-  peach: "bg-[#fbe2d3] text-[#7a4527]",
-  mint: "bg-[#d8f0e8] text-[#2c5e4e]",
-  stone: "bg-[#e7e3e0] text-[#4d4643]",
+  rose: "bg-[#f4dbe4] text-[#6e2241]",
+  sage: "bg-[#dbe8e1] text-[#234a3e]",
+  gold: "bg-[#f1e6cf] text-[#634a1c]",
+  lavender: "bg-[#e6e0f1] text-[#463a6b]",
+  sky: "bg-[#d9e8f2] text-[#234a66]",
+  peach: "bg-[#f8e0d2] text-[#6f3b1f]",
+  mint: "bg-[#d6efe6] text-[#1f5646]",
+  stone: "bg-[#e5e8e6] text-[#3d4744]",
 };
 
 export function TagChip({ name, color, children }: { name: string; color: TagColor; children?: React.ReactNode }) {

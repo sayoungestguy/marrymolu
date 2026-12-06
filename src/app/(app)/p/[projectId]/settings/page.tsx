@@ -49,7 +49,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
           canEdit={ctx.canEdit}
         />
         {sheet && (
-          <a href={buildSheetLink(sheet.spreadsheetId, sheet.gid)} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-primary">
+          <a href={buildSheetLink(sheet.spreadsheetId, sheet.gid)} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-accent">
             Open sheet →
           </a>
         )}
@@ -57,7 +57,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
 
       <section className={ui.card}>
         <h2 className="mb-4 font-display text-xl">People</h2>
-        <ul className="divide-y divide-black/5">
+        <ul className="divide-y divide-line">
           {members.map((m) => {
             const isSelf = m.profileExternalId === profile.external_id;
             return (
@@ -81,7 +81,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
                     </form>
                   </>
                 ) : (
-                  <span className="rounded-full bg-black/5 px-3 py-1 text-sm capitalize">{m.role}</span>
+                  <span className="rounded-full bg-foreground/5 px-3 py-1 text-sm capitalize">{m.role}</span>
                 )}
               </li>
             );
@@ -89,11 +89,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
         </ul>
 
         {ctx.isOwner && (
-          <div className="mt-6 space-y-4 border-t border-black/5 pt-6">
+          <div className="mt-6 space-y-4 border-t border-line pt-6">
             <h3 className="font-medium">Invite someone</h3>
             <InviteForm projectExternalId={projectId} />
             {invites.length > 0 && (
-              <ul className="divide-y divide-black/5">
+              <ul className="divide-y divide-line">
                 {invites.map((i) => (
                   <li key={i.externalId} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                     <span className="min-w-0 flex-1 truncate">{i.email} · <span className="capitalize">{i.role}</span> · expires {formatDate(i.expiresAt.slice(0, 10))}</span>

@@ -20,7 +20,7 @@ export function TagManager({ projectExternalId, tags }: { projectExternalId: str
             <button
               aria-label={`Delete tag ${t.name}`}
               onClick={() => confirm(`Delete tag "${t.name}"? It will be removed from all tasks.`) && start(() => deleteTag(projectExternalId, t.externalId))}
-              className="-mr-1 rounded-full p-0.5 hover:bg-black/10"
+              className="-mr-1 rounded-full p-0.5 hover:bg-line"
             >
               <X className="h-3 w-3" />
             </button>

@@ -9,7 +9,7 @@ export default async function ProjectLayout({ children, params }: { children: Re
       <ProjectNav projectExternalId={ctx.project.externalId} projectName={ctx.project.name} viewOnly={!ctx.canEdit} />
       <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 md:p-8">
         {!ctx.canEdit && (
-          <p className="mb-4 rounded-xl bg-accent/20 px-3 py-2 text-center text-sm md:hidden">View only</p>
+          <p className="mb-4 rounded-xl bg-accent/15 text-accent px-3 py-2 text-center text-sm md:hidden">View only</p>
         )}
         {children}
       </main>

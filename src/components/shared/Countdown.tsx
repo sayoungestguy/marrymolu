@@ -2,42 +2,44 @@
 
 import { useEffect, useState } from "react";
 
-function parts(target: number, now: number) {
-  const diff = Math.max(0, target - now);
-  return {
-    days: Math.floor(diff / 86_400_000),
-    hours: Math.floor((diff / 3_600_000) % 24),
-    minutes: Math.floor((diff / 60_000) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-  };
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/** Whole days from today (local) to the ISO date; negative once it has passed. */
+function dayDiff(date: string, now: Date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
 }
 
-export function Countdown({ date }: { date: string }) {
-  const [y, m, d] = date.split("-").map(Number);
-  const target = new Date(y, m - 1, d).getTime();
-  const [now, setNow] = useState<number | null>(null);
-
+/** The signature "wedding arch" countdown (see DESIGN.md). */
+export function ArchCountdown({ date, names }: { date: string | null; names: string | null }) {
+  const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 60_000);
     return () => clearInterval(id);
   }, []);
 
-  if (now === null) return <div className="h-20" aria-hidden />;
-  const sameDay = new Date(now).toDateString() === new Date(target).toDateString();
-  if (sameDay) return <p className="font-display text-5xl text-primary">Today&rsquo;s the day! 💍</p>;
-  if (now > target) return <p className="font-display text-3xl text-secondary">Happily married ✨</p>;
+  let days = "–";
+  let unit = "Set your wedding date in Settings";
+  let sub = "";
+  if (date && now) {
+    const n = dayDiff(date, now);
+    const [y, m, d] = date.split("-").map(Number);
+    const long = new Date(y, m - 1, d).toLocaleDateString("en-SG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    days = n === 0 ? "♥" : String(Math.abs(n));
+    unit = n > 0 ? (n === 1 ? "day to go" : "days to go") : n === 0 ? "Today is the day!" : n === -1 ? "day married" : "days married";
+    const weeks = n >= 7 ? `${plural(Math.floor(n / 7), "week")}${n % 7 ? `, ${plural(n % 7, "day")}` : ""} · ` : "";
+    sub = weeks + long;
+  } else if (date) {
+    unit = "";
+  }
 
-  const p = parts(target, now);
-  const cells: [number, string][] = [[p.days, "days"], [p.hours, "hrs"], [p.minutes, "min"], [p.seconds, "sec"]];
   return (
-    <div className="flex justify-center gap-3 sm:gap-6" aria-label={`${p.days} days until the wedding`}>
-      {cells.map(([n, label]) => (
-        <div key={label} className="min-w-16 text-center">
-          <div className="font-display text-4xl tabular-nums text-primary sm:text-6xl">{n}</div>
-          <div className="text-xs uppercase tracking-wider text-muted">{label}</div>
-        </div>
-      ))}
+    <div className="arch bg-primary px-6 pb-7 pt-16 text-center text-primary-foreground" aria-live="polite">
+      <p className="font-display text-3xl font-medium italic [overflow-wrap:anywhere]">{names || "Our wedding"}</p>
+      <div className={`mb-0.5 mt-4 font-display font-semibold leading-none tabular-nums ${days.length > 3 ? "text-7xl" : "text-[6.5rem]"}`}>{days}</div>
+      <div className="min-h-7 text-lg">{unit}</div>
+      {sub && <p className="mt-2 text-sm opacity-85">{sub}</p>}
     </div>
   );
 }

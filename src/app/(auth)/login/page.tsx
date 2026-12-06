@@ -9,11 +9,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <h1 className="font-display text-2xl">Welcome back</h1>
       {error && <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">Sign-in failed. Please try again.</p>}
       <GoogleButton next={next} />
-      <div className="flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-black/10" />or<span className="h-px flex-1 bg-black/10" /></div>
+      <div className="flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line" />or<span className="h-px flex-1 bg-line" /></div>
       <LoginForm next={next} />
       <p className="text-center text-sm">
         New here?{" "}
-        <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-primary">Create an account</Link>
+        <Link href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-medium text-accent">Create an account</Link>
       </p>
     </div>
   );

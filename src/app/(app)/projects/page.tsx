@@ -16,7 +16,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
   return (
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-8">
       <header className="flex items-center justify-between">
-        <h1 className="font-display text-3xl text-primary">MarryMoLu</h1>
+        <h1 className="text-4xl font-display font-medium italic text-primary dark:text-foreground">MarryMoLu</h1>
         <form action={signOut}>
           <button className={ui.btnGhost} title="Log out"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Log out</span></button>
         </form>
@@ -39,7 +39,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
                 <Link href={`/p/${p.externalId}/dashboard`} className={`${ui.card} block transition hover:shadow-md`}>
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-display text-xl">{p.name}</h3>
-                    <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs capitalize">{p.role}</span>
+                    <span className="rounded-full bg-foreground/5 px-2 py-0.5 text-xs capitalize">{p.role}</span>
                   </div>
                   {p.coupleNames && <p className="text-sm">{p.coupleNames}</p>}
                   <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">

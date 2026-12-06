@@ -41,7 +41,7 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
           <h1 className={ui.h1}>Tasks</h1>
           <p className={ui.muted}>{tasks.filter((t) => t.status !== "done").length} remaining of {tasks.length}</p>
         </div>
-        <div className="flex rounded-2xl bg-black/5 p-1 text-sm">
+        <div className="flex rounded-2xl bg-foreground/5 p-1 text-sm">
           {(["month", "list"] as const).map((v) => (
             <Link key={v} href={viewHref(v)} className={`rounded-xl px-4 py-2 ${view === v ? "bg-surface shadow-sm" : "text-muted"}`}>
               {v === "month" ? "By month" : "List"}
@@ -52,7 +52,7 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
 
       {ctx.canEdit && (
         <details className={`${ui.card} group`}>
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium text-primary">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium text-accent">
             <Plus className="h-5 w-5" /> Add a task
           </summary>
           <div className="mt-4">
@@ -105,7 +105,7 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
                 <span className="font-sans text-sm text-muted">{g.tasks.filter((t) => t.status !== "done").length} open</span>
               </h2>
             )}
-            <ul className="divide-y divide-black/5">
+            <ul className="divide-y divide-line">
               {g.tasks.map((t) => (
                 <TaskItem
                   key={t.externalId}

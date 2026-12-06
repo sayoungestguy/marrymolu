@@ -22,7 +22,7 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
       <button disabled={pending} className={`${ui.btn} w-full`}>{pending ? "Logging in…" : "Log in"}</button>
       <p className="text-right text-sm">
-        <Link href="/reset-password" className="text-primary">Forgot password?</Link>
+        <Link href="/reset-password" className="text-accent">Forgot password?</Link>
       </p>
     </form>
   );

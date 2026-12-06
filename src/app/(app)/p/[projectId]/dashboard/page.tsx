@@ -1,6 +1,6 @@
 import { AlertCircle, CalendarDays, CheckCircle2, ListTodo } from "lucide-react";
 import Link from "next/link";
-import { Countdown } from "@/components/shared/Countdown";
+import { ArchCountdown } from "@/components/shared/Countdown";
 import { TagChip } from "@/components/shared/TagChip";
 import { getProjectContext } from "@/features/projects/context";
 import { taskStats } from "@/features/tasks/grouping";
@@ -21,9 +21,9 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
 
   const tiles = [
     { label: "Remaining", value: stats.remaining, icon: ListTodo, href: `${base}?status=open`, tone: "text-foreground" },
-    { label: "Overdue", value: stats.overdue, icon: AlertCircle, href: `${base}?status=open`, tone: stats.overdue ? "text-danger" : "text-foreground" },
+    { label: "Overdue", value: stats.overdue, icon: AlertCircle, href: `${base}?status=open`, tone: stats.overdue ? "text-accent" : "text-foreground" },
     { label: "Due this month", value: stats.thisMonth, icon: CalendarDays, href: `${base}?status=open`, tone: "text-foreground" },
-    { label: "Done", value: stats.done, icon: CheckCircle2, href: `${base}?status=done`, tone: "text-secondary" },
+    { label: "Done", value: stats.done, icon: CheckCircle2, href: `${base}?status=done`, tone: "text-foreground" },
   ];
 
   return (
@@ -33,52 +33,50 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
         <p className={ui.muted}>{[project.coupleNames, project.venue, formatDate(project.weddingDate)].filter(Boolean).join(" · ")}</p>
       </header>
 
-      <section className={`${ui.card} py-8 text-center`}>
-        {project.weddingDate ? (
-          <Countdown date={project.weddingDate} />
-        ) : (
-          <p className="text-muted">
-            Set your wedding date in{" "}
-            <Link href={`/p/${projectId}/settings`} className="text-primary">Settings</Link> to start the countdown.
-          </p>
-        )}
-      </section>
-
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map(({ label, value, icon: Icon, href, tone }) => (
-          <Link key={label} href={href} className={`${ui.card} transition hover:shadow-md`}>
-            <Icon className="mb-2 h-5 w-5 text-muted" />
-            <div className={`font-display text-3xl ${tone}`}>{value}</div>
-            <div className="text-sm text-muted">{label}</div>
-          </Link>
-        ))}
-      </section>
-
-      <section className={ui.card}>
-        <div className="mb-2 flex justify-between text-sm">
-          <span>Overall progress</span>
-          <span className="text-muted">{stats.done}/{stats.total} tasks · {pct}%</span>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,340px)_1fr]">
+        <ArchCountdown date={project.weddingDate} names={project.coupleNames} />
+        <div className="space-y-4">
+          <section className="grid grid-cols-2 gap-3">
+            {tiles.map(({ label, value, icon: Icon, href, tone }) => (
+              <Link key={label} href={href} className={`${ui.card} transition hover:border-accent/40`}>
+                <Icon className="mb-2 h-5 w-5 text-muted" />
+                <div className={`font-display text-4xl font-semibold tabular-nums ${tone}`}>{value}</div>
+                <div className="text-sm text-muted">{label}</div>
+              </Link>
+            ))}
+          </section>
+          <section className={ui.card}>
+            <div className="mb-2 flex justify-between text-sm">
+              <span className="font-bold">Checklist progress</span>
+              <span className="text-muted">{stats.done} of {stats.total} done · {pct}%</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
+            </div>
+          </section>
+          {!project.weddingDate && (
+            <p className={ui.muted}>
+              Set your wedding date in <Link href={`/p/${projectId}/settings`} className="text-accent">Settings</Link> to start the countdown.
+            </p>
+          )}
         </div>
-        <div className="h-3 overflow-hidden rounded-full bg-black/5" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-secondary transition-all" style={{ width: `${pct}%` }} />
-        </div>
-      </section>
+      </div>
 
       <section className={ui.card}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-xl">Up next</h2>
-          <Link href={base} className="text-sm text-primary">All tasks →</Link>
+          <Link href={base} className="text-sm text-accent">All tasks →</Link>
         </div>
         {upcoming.length === 0 ? (
           <p className={ui.muted}>Nothing pending. Enjoy the moment ✨</p>
         ) : (
-          <ul className="divide-y divide-black/5">
+          <ul className="divide-y divide-line">
             {upcoming.map((t) => (
               <li key={t.externalId} className="flex flex-wrap items-center gap-2 py-3">
                 <span className="flex-1">{t.title}</span>
                 {t.tags.map((g) => <TagChip key={g.externalId} name={g.name} color={g.color} />)}
                 {t.dueDate && (
-                  <span className={`text-sm ${t.dueDate < today ? "text-danger" : "text-muted"}`}>{formatDate(t.dueDate)}</span>
+                  <span className={`text-sm ${t.dueDate < today ? "font-bold text-accent" : "text-muted"}`}>{formatDate(t.dueDate)}</span>
                 )}
               </li>
             ))}

@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="assets/styles.css"><title>Settings · MarryMoLu</title></head>
+<body data-page="settings"><div class="shell"><main class="content">
+  <div class="page-head"><h1>Settings</h1></div>
+  <div class="stack">
+    <section class="card pad-lg">
+      <h2 style="margin-bottom:16px">Wedding details</h2>
+      <div class="grid-2">
+        <label class="field" style="grid-column:1/-1">Project name<input class="input" value="Our wedding"></label>
+        <label class="field">Couple<input class="input" value="Shen An &amp; Joanne"></label>
+        <label class="field">Wedding date<input class="input" type="date" value="2027-09-18"></label>
+        <label class="field" style="grid-column:1/-1">Venue<input class="input" value="Capella Singapore"></label>
+      </div>
+      <button class="btn" style="margin-top:16px">Save details</button>
+    </section>
+    <section class="card pad-lg">
+      <h2>Google Sheets timeline</h2>
+      <p class="muted" style="margin:4px 0 16px">Link your timeline sheet, then give each task a row number to jump straight to it.</p>
+      <div class="grid-2">
+        <label class="field">Google Sheet link<input class="input" value="https://docs.google.com/spreadsheets/d/1AbC…/edit#gid=0"></label>
+        <label class="field">Tab name<input class="input" value="Timeline"></label>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn">Save sheet link</button><a href="#">Open sheet ↗</a></div>
+    </section>
+    <section class="card pad-lg">
+      <h2 style="margin-bottom:8px">People</h2>
+      <ul class="list" style="border:0">
+        <li style="align-items:center"><span class="avatar">SA</span><div class="grow"><b>Shen An</b> <span class="muted">(you)</span><p class="muted">@shenan · shenan@example.com</p></div><span class="tag stone">Owner</span></li>
+        <li style="align-items:center;flex-wrap:wrap"><span class="avatar" style="background:var(--accent);color:var(--accent-foreground)">JT</span><div class="grow"><b>Joanne Tan</b><p class="muted">@joanne.t · joanne@example.com</p></div>
+          <select class="input" style="width:auto" aria-label="Role"><option>Owner</option><option selected>Editor</option><option>Viewer</option></select><button class="btn danger sm">Remove</button></li>
+        <li style="align-items:center;flex-wrap:wrap"><span class="avatar" style="background:#b8954f">ML</span><div class="grow"><b>Mei Ling</b><p class="muted">@meiling · Mother of the bride</p></div>
+          <select class="input" style="width:auto" aria-label="Role"><option>Owner</option><option>Editor</option><option selected>Viewer</option></select><button class="btn danger sm">Remove</button></li>
+      </ul>
+      <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:16px" class="stack">
+        <h3>Invite someone</h3>
+        <div class="row"><input class="input" style="flex:1;min-width:200px" type="email" placeholder="name@email.com" aria-label="Email">
+          <select class="input" style="width:auto" aria-label="Role"><option>Viewer</option><option>Editor</option></select><button class="btn">Invite</button></div>
+        <ul class="list"><li style="align-items:center;flex-wrap:wrap"><div class="grow">bestman@example.com · Editor<p class="muted" style="font-size:.8rem">Expires 20 Dec 2026</p></div><button class="btn ghost sm">Copy link</button><button class="btn danger sm">Revoke</button></li></ul>
+      </div>
+    </section>
+    <section class="card pad-lg" style="border-color:color-mix(in srgb,var(--danger) 35%,transparent)">
+      <h2 style="color:var(--danger)">Delete project</h2>
+      <p class="muted" style="margin:4px 0 12px">Permanently deletes this project and everything in it for every member.</p>
+      <label class="row" style="font-size:.9rem"><input type="checkbox"> I understand this can&rsquo;t be undone</label>
+      <button class="btn danger" style="margin-top:12px">Delete project</button>
+    </section>
+  </div>
+</main></div><script src="assets/shell.js"></script></body></html>

@@ -29,19 +29,19 @@ export function TaskItem({
           checked={done}
           disabled={!canEdit || pending}
           onChange={(e) => start(() => toggleTaskDone(projectExternalId, task.externalId, e.target.checked))}
-          className="mt-1 h-5 w-5 shrink-0 accent-secondary"
+          className="mt-1 h-5 w-5 shrink-0 accent-accent"
         />
         <div className="min-w-0 flex-1">
           <p className={done ? "text-muted line-through" : ""}>
             {task.title}
-            {task.status === "in_progress" && <span className="ml-2 rounded-full bg-accent/25 px-2 py-0.5 text-xs">In progress</span>}
+            {task.status === "in_progress" && <span className="ml-2 rounded-full bg-gold/20 px-2 py-0.5 text-xs">In progress</span>}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-            {task.dueDate && <span className={overdue ? "font-medium text-danger" : ""}>{formatDate(task.dueDate)}</span>}
+            {task.dueDate && <span className={overdue ? "font-bold text-accent" : ""}>{formatDate(task.dueDate)}</span>}
             {task.assignee && <span className="inline-flex items-center gap-1"><UserRound className="h-3.5 w-3.5" />{task.assignee.name}</span>}
             {task.tags.map((g) => <TagChip key={g.externalId} name={g.name} color={g.color} />)}
             {sheetUrl && (
-              <a href={sheetUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary">
+              <a href={sheetUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent">
                 <ExternalLink className="h-3.5 w-3.5" />Sheet {task.sheetRowRef}
               </a>
             )}
@@ -50,7 +50,7 @@ export function TaskItem({
         </div>
         {canEdit && (
           <div className="flex shrink-0">
-            <button onClick={() => setEditing((v) => !v)} aria-label="Edit task" className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-black/5">
+            <button onClick={() => setEditing((v) => !v)} aria-label="Edit task" className="flex h-11 w-11 items-center justify-center rounded-xl hover:bg-foreground/5">
               <Pencil className="h-4 w-4" />
             </button>
             <button

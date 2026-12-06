@@ -19,8 +19,8 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
   return (
     <>
       {/* Tablet / desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r border-black/5 bg-surface p-3 md:flex xl:w-60">
-        <Link href="/projects" className="mb-6 px-2 font-display text-2xl text-primary">
+      <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r border-line bg-surface p-3 md:flex xl:w-60">
+        <Link href="/projects" className="mb-6 px-2 text-3xl font-display font-medium italic text-primary dark:text-foreground">
           <span className="xl:hidden">M</span>
           <span className="hidden xl:inline">MarryMoLu</span>
         </Link>
@@ -31,20 +31,20 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
               key={href}
               href={`${base}/${href}`}
               title={label}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 ${active(href) ? "bg-primary/10 text-primary" : "hover:bg-black/5"}`}
+              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 ${active(href) ? "bg-primary text-primary-foreground" : "hover:bg-foreground/5"}`}
             >
               <Icon className="h-5 w-5 shrink-0" />
               <span className="hidden xl:inline">{label}</span>
             </Link>
           ))}
-          <Link href="/projects" title="All projects" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-black/5">
+          <Link href="/projects" title="All projects" className="flex min-h-11 items-center gap-3 rounded-xl px-3 hover:bg-foreground/5">
             <FolderHeart className="h-5 w-5 shrink-0" />
             <span className="hidden xl:inline">All projects</span>
           </Link>
         </nav>
-        {viewOnly && <span className="mb-2 hidden rounded-full bg-accent/20 px-3 py-1 text-center text-xs xl:block">View only</span>}
+        {viewOnly && <span className="mb-2 hidden rounded-full bg-accent/15 text-accent px-3 py-1 text-center text-xs xl:block">View only</span>}
         <form action={signOut}>
-          <button title="Log out" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-black/5">
+          <button title="Log out" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-foreground/5">
             <LogOut className="h-5 w-5 shrink-0" />
             <span className="hidden xl:inline">Log out</span>
           </button>
@@ -52,12 +52,12 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
       </aside>
 
       {/* Phone bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-black/5 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {[...ITEMS, { href: "__projects", label: "Projects", icon: FolderHeart }].map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href === "__projects" ? "/projects" : `${base}/${href}`}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${active(href) ? "text-primary" : "text-muted"}`}
+            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${active(href) ? "text-accent" : "text-muted"}`}
           >
             <Icon className="h-5 w-5" />
             {label}

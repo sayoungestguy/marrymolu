@@ -1,35 +1,54 @@
 @import "tailwindcss";
 
-/* MarryMoLu design tokens: see DESIGN.md */
+/* MarryMoLu design tokens: see DESIGN.md (palette from the couple's reference planner) */
 @theme {
-  --color-primary: #c97b84;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #8fa998;
-  --color-accent: #d4b483;
-  --color-background: #fbf8f4;
+  --color-background: #f2f5f3;
   --color-surface: #ffffff;
-  --color-foreground: #2e2a2b;
-  --color-muted: #8a8285;
-  --color-danger: #c0392b;
+  --color-foreground: #1d2c29;
+  --color-muted: #5d6d69;
+  --color-line: #d5deda;
+  --color-primary: #1f4a41;
+  --color-primary-foreground: #f4f8f5;
+  --color-accent: #962f55;
+  --color-accent-foreground: #ffffff;
+  --color-danger: #b3261e;
+  --color-gold: #b8954f;
 }
 
 /* Fonts reference next/font variables set on <body>, so resolve them at use site. */
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-karla), system-ui, sans-serif;
+  --font-display: var(--font-cormorant), Georgia, serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: #1e1b1c;
-    --color-surface: #2a2627;
-    --color-foreground: #f5f0eb;
-    --color-muted: #b3aaad;
+    --color-background: #111917;
+    --color-surface: #192321;
+    --color-foreground: #e7eeeb;
+    --color-muted: #9caea9;
+    --color-line: #2e3c39;
+    --color-primary: #245247;
+    --color-accent: #e58aab;
+    --color-accent-foreground: #2a0a16;
+    --color-danger: #f2b8b5;
+    color-scheme: dark;
   }
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-karla), system-ui, sans-serif;
+}
+
+/* Cormorant defaults to old-style numerals ("12" reads "I2"); the font shorthand resets
+   features, so force lining figures everywhere. */
+*, *::before, *::after {
+  font-feature-settings: "lnum" 1 !important;
+}
+
+/* Signature "wedding arch" card */
+.arch {
+  border-radius: 999px 999px 14px 14px;
 }

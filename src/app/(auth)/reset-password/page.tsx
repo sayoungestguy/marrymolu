@@ -6,7 +6,7 @@ export default function ResetPasswordPage() {
     <div className="space-y-5">
       <h1 className="font-display text-2xl">Reset password</h1>
       <RequestResetForm />
-      <p className="text-center text-sm"><Link href="/login" className="text-primary">Back to log in</Link></p>
+      <p className="text-center text-sm"><Link href="/login" className="text-accent">Back to log in</Link></p>
     </div>
   );
 }
