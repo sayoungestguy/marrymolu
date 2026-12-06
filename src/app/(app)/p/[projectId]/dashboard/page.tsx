@@ -5,13 +5,16 @@ import { TagChip } from "@/components/shared/TagChip";
 import { getProjectContext } from "@/features/projects/context";
 import { taskStats } from "@/features/tasks/grouping";
 import { listTasks } from "@/features/tasks/queries";
+import { listGuests } from "@/features/seating/queries";
 import { formatDate, todayISO } from "@/lib/dates";
 import { ui } from "@/lib/ui";
 
 export default async function DashboardPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
-  const tasks = await listTasks(ctx.id);
+  const [tasks, guests] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id)]);
+  const invited = guests.filter((g) => g.rsvp !== "declined");
+  const seated = invited.filter((g) => g.tableExternalId).length;
   const today = todayISO();
   const stats = taskStats(tasks, today);
   const pct = stats.total ? Math.round((stats.done / stats.total) * 100) : 0;
@@ -54,6 +57,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
           </section>
+          <Link href={`/p/${projectId}/seating`} className={`${ui.card} flex items-baseline justify-between transition hover:border-accent/40`}>
+            <span className="text-sm text-muted">Guests seated</span>
+            <span className="font-display text-2xl font-semibold tabular-nums">{seated} / {invited.length}</span>
+          </Link>
           {!project.weddingDate && (
             <p className={ui.muted}>
               Set your wedding date in <Link href={`/p/${projectId}/settings`} className="text-accent">Settings</Link> to start the countdown.

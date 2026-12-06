@@ -35,13 +35,13 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 ## Seating
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| SEAT-01 | As an editor, I want to add, edit and delete guests. | Name, side, relationship, group, dietary, RSVP, plus-one | P1 | Backlog |
+| SEAT-01 | As an editor, I want to add, edit and delete guests. | Name, side, relationship, group, dietary, RSVP, plus-one | P1 | Done |
 | SEAT-02 | As an editor, I want to import guests from CSV. | Template provided; preview before import | P2 | Backlog |
-| SEAT-03 | As a member, I want to filter guests by relationship, side, group and RSVP. | Filters + search combine | P1 | Backlog |
-| SEAT-04 | As an editor, I want to create tables with a capacity. | Name, capacity, shape | P1 | Backlog |
-| SEAT-05 | As an editor, I want to drag and drop guests onto tables. | Works with mouse and touch; tap-to-seat on phone; capacity warning | P1 | Backlog |
-| SEAT-06 | As an editor, I want seating recommendations. | Groups kept together, "apart" respected, plus-ones together; preview then apply | P2 | Backlog |
-| SEAT-07 | As an editor, I want to mark guests to sit together or apart. | Constraint saved and used by SEAT-06 | P2 | Backlog |
+| SEAT-03 | As a member, I want to filter guests by relationship, side, group and RSVP. | Filters + search combine | P1 | Done |
+| SEAT-04 | As an editor, I want to create tables with a capacity. | Name, capacity, shape | P1 | Done |
+| SEAT-05 | As an editor, I want to drag and drop guests onto tables. | Works with mouse and touch; tap-to-seat on phone; capacity warning | P1 | Done |
+| SEAT-06 | As an editor, I want seating recommendations. | Groups kept together, "apart" respected, plus-ones together; preview then apply | P2 | Done |
+| SEAT-07 | As an editor, I want to mark guests to sit together or apart. | Constraint saved and used by SEAT-06 | P2 | Done |
 | SEAT-08 | As a coordinator, I want to export the seating chart. | CSV + printable PDF | P2 | Backlog |
 
 ## Volunteers

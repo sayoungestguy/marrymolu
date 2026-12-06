@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckSquare, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
+import { Armchair, CheckSquare, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/features/auth/actions";
@@ -8,6 +8,7 @@ import { signOut } from "@/features/auth/actions";
 const ITEMS = [
   { href: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "tasks", label: "Tasks", icon: CheckSquare },
+  { href: "seating", label: "Seating", icon: Armchair },
   { href: "settings", label: "Settings", icon: Settings },
 ];
 
