@@ -55,9 +55,9 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 ## Photoshoot
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| PHOTO-01 | As an editor, I want to add photoshoot locations. | Name, address, maps link, time slot, permit, notes | P1 | Backlog |
-| PHOTO-02 | As an editor, I want to order locations as a route. | Reorder saved; numbered list | P2 | Backlog |
-| PHOTO-03 | As an editor, I want to attach reference photos. | Upload to Storage (≤ 5 MB each); thumbnails | P2 | Backlog |
+| PHOTO-01 | As an editor, I want to add photoshoot locations. | Name, address, maps link, time slot, permit, notes | P1 | Done |
+| PHOTO-02 | As an editor, I want to order locations as a route. | Reorder saved; numbered list | P2 | Done |
+| PHOTO-03 | As an editor, I want to attach reference photos. | Upload to Storage (≤ 5 MB each); thumbnails | P2 | Done |
 
 ## Google Sheets
 | ID | Story | Acceptance criteria | Priority | Status |
