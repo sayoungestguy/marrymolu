@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Plan your wedding together: tasks, seating, volunteers and photoshoots in one place.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#1f4a41" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f8f2e7" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

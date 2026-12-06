@@ -55,7 +55,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
               <span className="font-bold">Checklist progress</span>
               <span className="text-muted">{stats.done} of {stats.total} done · {pct}%</span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-2 overflow-hidden rounded-full bg-blush" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
           </section>

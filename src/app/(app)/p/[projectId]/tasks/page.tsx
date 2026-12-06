@@ -5,6 +5,7 @@ import { listMembers } from "@/features/projects/queries";
 import { buildSheetLink } from "@/features/sheets/link";
 import { getSheetLink } from "@/features/sheets/queries";
 import { createTask } from "@/features/tasks/actions";
+import { ImportTasksButton } from "@/features/tasks/components/ImportTasksDialog";
 import { TagManager } from "@/features/tasks/components/TagManager";
 import { TaskForm } from "@/features/tasks/components/TaskForm";
 import { TaskItem } from "@/features/tasks/components/TaskItem";
@@ -41,12 +42,15 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
           <h1 className={ui.h1}>Tasks</h1>
           <p className={ui.muted}>{tasks.filter((t) => t.status !== "done").length} remaining of {tasks.length}</p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        {ctx.canEdit && <ImportTasksButton projectExternalId={projectId} />}
         <div className="flex rounded-2xl bg-foreground/5 p-1 text-sm">
           {(["month", "list"] as const).map((v) => (
             <Link key={v} href={viewHref(v)} className={`rounded-xl px-4 py-2 ${view === v ? "bg-surface shadow-sm" : "text-muted"}`}>
               {v === "month" ? "By month" : "List"}
             </Link>
           ))}
+        </div>
         </div>
       </header>
 

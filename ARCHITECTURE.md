@@ -98,6 +98,9 @@ Published tables: `todo_tasks`, `seating_assignments`, `volunteer_shifts`. Clien
 1. **Link (now):** `todo_tasks.sheet_row_ref` (e.g. `Timeline!A12`) becomes an "Open in Sheet" deep link.
 2. **Sync (later):** the sheet is shared with the service account email. `/api/sheets/sync` imports rows to tasks and pushes status/date back, using `sheets_links.column_map`. Each run is written to `sheets_sync_logs`.
 
+## Task import (Excel/CSV)
+Files are parsed **in the browser** (`read-excel-file` for .xlsx, `papaparse` for .csv), and the template is generated there too (`write-excel-file`). Nothing is uploaded to Storage. `features/tasks/import.ts` maps headers (with aliases) and validates each row; only clean rows are sent as JSON to the `importTasks` server action. That action re-validates them with zod, creates missing tags, matches assignees by username/display name, bulk-inserts the tasks, and returns only counts and warnings.
+
 ## Deployment
 - GitHub `main` deploys to production at **marrymolu.vercel.app**. PRs get preview URLs.
 - Migrations: **auto-applied** by `.github/workflows/supabase-migrate.yml` when `supabase/migrations/**` changes on `main` (needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`). Can also be run manually from the Actions tab.
