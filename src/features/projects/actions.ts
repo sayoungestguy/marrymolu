@@ -19,6 +19,7 @@ export async function createProject(_: ActionState, form: FormData): Promise<Act
     couple_names: parsed.data.coupleNames,
     wedding_date: parsed.data.weddingDate,
     venue: parsed.data.venue,
+    time_zone: parsed.data.timeZone,
   });
   if (error) return { error: "Could not create the project." };
   redirect(`/p/${externalId}/dashboard`);
@@ -37,6 +38,7 @@ export async function updateProject(projectExternalId: string, _: ActionState, f
       couple_names: parsed.data.coupleNames,
       wedding_date: parsed.data.weddingDate,
       venue: parsed.data.venue,
+      time_zone: parsed.data.timeZone,
     })
     .eq("id", ctx.id);
   if (error) return { error: "Could not save changes." };

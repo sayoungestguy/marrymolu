@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ProjectNav } from "@/components/layout/ProjectNav";
 import { getProjectContext } from "@/features/projects/context";
 
@@ -8,9 +9,15 @@ export default async function ProjectLayout({ children, params }: { children: Re
     <div className="flex min-h-dvh">
       <ProjectNav projectExternalId={ctx.project.externalId} projectName={ctx.project.name} viewOnly={!ctx.canEdit} />
       <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 md:p-8">
-        {!ctx.canEdit && (
-          <p className="mb-4 rounded-xl bg-accent/15 text-accent px-3 py-2 text-center text-sm md:hidden">View only</p>
-        )}
+        <div className="-mt-1 mb-4 flex items-center justify-between md:hidden">
+          <Link href="/projects" className="font-display text-2xl font-medium italic text-primary dark:text-foreground" aria-label="All projects">
+            MarryMoLu
+          </Link>
+          <span className="truncate pl-3 text-sm text-muted">
+            {ctx.project.name}
+            {!ctx.canEdit && <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-accent">View only</span>}
+          </span>
+        </div>
         {children}
       </main>
     </div>

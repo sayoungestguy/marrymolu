@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidTimeZone } from "@/lib/timezone";
 
 const optionalText = z
   .string()
@@ -15,6 +16,7 @@ export const projectSchema = z.object({
     .regex(/^(\d{4}-\d{2}-\d{2})?$/, "Invalid date")
     .transform((v) => v || null),
   venue: optionalText,
+  timeZone: z.string().trim().default("Asia/Singapore").refine(isValidTimeZone, "Unknown time zone"),
 });
 
 export const roleSchema = z.enum(["owner", "editor", "viewer"]);

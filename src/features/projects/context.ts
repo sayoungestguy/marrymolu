@@ -39,7 +39,7 @@ export const getProjectContext = cache(async (projectExternalId: string): Promis
 
   const { data: project } = await supabase
     .from("core_projects")
-    .select("id, external_id, name, couple_names, wedding_date, venue")
+    .select("id, external_id, name, couple_names, wedding_date, venue, time_zone")
     .eq("external_id", projectExternalId)
     .maybeSingle();
   if (!project) notFound();

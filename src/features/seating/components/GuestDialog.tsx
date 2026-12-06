@@ -4,7 +4,7 @@ import { Trash2, X } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { addConstraint, createGuest, deleteConstraint, deleteGuest, updateGuest } from "../actions";
 import { RSVPS, SIDES, type ConstraintDTO, type ConstraintType, type GuestDTO } from "../types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
 

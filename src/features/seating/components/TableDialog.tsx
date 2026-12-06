@@ -4,7 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useActionState, useEffect, useTransition } from "react";
 import { createTable, deleteTable, updateTable } from "../actions";
 import type { TableDTO } from "../types";
-import { Modal } from "./Modal";
+import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
 

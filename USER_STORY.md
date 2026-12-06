@@ -47,10 +47,10 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 ## Volunteers
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| VOL-01 | As an editor, I want to manage a volunteer roster. | Name, phone, role | P1 | Backlog |
-| VOL-02 | As an editor, I want to assign volunteers to shifts/duties. | Duty, time window, location; overlap warning | P1 | Backlog |
-| VOL-03 | As a coordinator, I want a day-of run sheet with tap-to-call. | Sorted by time; `tel:` links | P1 | Backlog |
-| VOL-04 | As a coordinator, I want to check volunteers in. | Toggle syncs in real time | P2 | Backlog |
+| VOL-01 | As an editor, I want to manage a volunteer roster. | Name, phone, role | P1 | Done |
+| VOL-02 | As an editor, I want to assign volunteers to shifts/duties. | Duty, time window, location; overlap warning | P1 | Done |
+| VOL-03 | As a coordinator, I want a day-of run sheet with tap-to-call. | Sorted by time; `tel:` links | P1 | Done |
+| VOL-04 | As a coordinator, I want to check volunteers in. | Toggle syncs in real time | P2 | Done |
 
 ## Photoshoot
 | ID | Story | Acceptance criteria | Priority | Status |

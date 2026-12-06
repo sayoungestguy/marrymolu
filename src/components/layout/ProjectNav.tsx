@@ -1,14 +1,15 @@
 "use client";
 
-import { Armchair, CheckSquare, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
+import { Armchair, CheckSquare, HandHeart, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/features/auth/actions";
 
-const ITEMS = [
+const ITEMS: { href: string; label: string; icon: typeof Settings; short?: string }[] = [
   { href: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "tasks", label: "Tasks", icon: CheckSquare },
   { href: "seating", label: "Seating", icon: Armchair },
+  { href: "volunteers", label: "Volunteers", icon: HandHeart, short: "Helpers" },
   { href: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -54,14 +55,14 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
 
       {/* Phone bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-        {[...ITEMS, { href: "__projects", label: "Projects", icon: FolderHeart }].map(({ href, label, icon: Icon }) => (
+        {ITEMS.map(({ href, label, short, icon: Icon }) => (
           <Link
             key={href}
-            href={href === "__projects" ? "/projects" : `${base}/${href}`}
+            href={`${base}/${href}`}
             className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${active(href) ? "text-accent" : "text-muted"}`}
           >
             <Icon className="h-5 w-5" />
-            {label}
+            {short ?? label}
           </Link>
         ))}
       </nav>

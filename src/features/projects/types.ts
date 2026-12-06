@@ -6,6 +6,7 @@ export type ProjectDTO = {
   coupleNames: string | null;
   weddingDate: string | null;
   venue: string | null;
+  timeZone: string;
 };
 
 export type MemberDTO = {
@@ -36,6 +37,7 @@ export function toProjectDTO(r: Row): ProjectDTO {
     coupleNames: r.couple_names ?? null,
     weddingDate: r.wedding_date ?? null,
     venue: r.venue ?? null,
+    timeZone: r.time_zone ?? "Asia/Singapore",
   };
 }
 

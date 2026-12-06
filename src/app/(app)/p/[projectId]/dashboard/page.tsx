@@ -6,13 +6,15 @@ import { getProjectContext } from "@/features/projects/context";
 import { taskStats } from "@/features/tasks/grouping";
 import { listTasks } from "@/features/tasks/queries";
 import { listGuests } from "@/features/seating/queries";
+import { listShifts } from "@/features/volunteers/queries";
 import { formatDate, todayISO } from "@/lib/dates";
 import { ui } from "@/lib/ui";
 
 export default async function DashboardPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
-  const [tasks, guests] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id)]);
+  const [tasks, guests, shifts] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id), listShifts(ctx.id)]);
+  const dutiesFilled = shifts.filter((s) => s.member).length;
   const invited = guests.filter((g) => g.rsvp !== "declined");
   const seated = invited.filter((g) => g.tableExternalId).length;
   const today = todayISO();
@@ -57,10 +59,18 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
               <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
             </div>
           </section>
-          <Link href={`/p/${projectId}/seating`} className={`${ui.card} flex items-baseline justify-between transition hover:border-accent/40`}>
-            <span className="text-sm text-muted">Guests seated</span>
-            <span className="font-display text-2xl font-semibold tabular-nums">{seated} / {invited.length}</span>
-          </Link>
+          <div className="grid grid-cols-2 gap-3">
+            <Link href={`/p/${projectId}/seating`} className={`${ui.card} transition hover:border-accent/40`}>
+              <span className="text-sm text-muted">Guests seated</span>
+              <span className="block font-display text-2xl font-semibold tabular-nums">{seated} / {invited.length}</span>
+            </Link>
+            <Link href={`/p/${projectId}/volunteers`} className={`${ui.card} transition hover:border-accent/40`}>
+              <span className="text-sm text-muted">Volunteer duties</span>
+              <span className={`block font-display text-2xl font-semibold tabular-nums ${dutiesFilled < shifts.length ? "text-accent" : ""}`}>
+                {dutiesFilled} / {shifts.length} filled
+              </span>
+            </Link>
+          </div>
           {!project.weddingDate && (
             <p className={ui.muted}>
               Set your wedding date in <Link href={`/p/${projectId}/settings`} className="text-accent">Settings</Link> to start the countdown.
