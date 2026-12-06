@@ -5,32 +5,32 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 ## Core: Accounts & Projects
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| CORE-01 | As a user, I want to sign up with a username/email and password, so that I can access MarryMoLu. | Unique username (3–30 chars, a–z 0–9 _ .); password ≥ 8; profile row created | P1 | Backlog |
-| CORE-02 | As a user, I want to sign in with Google, so that I don't need another password. | Google OAuth works on prod + previews; profile auto-created | P1 | Backlog |
-| CORE-03 | As a user, I want to log in with my username or email. | Either identifier works; generic error on failure | P1 | Backlog |
-| CORE-04 | As a user, I want to reset my password. | Email reset link; new password works | P2 | Backlog |
-| CORE-05 | As a user, I want to create multiple wedding projects, so that each wedding is kept separate. | Creator becomes owner; project list shows only my projects | P1 | Backlog |
-| CORE-06 | As an owner, I want to invite people as editor or viewer. | Invite link with role, expires in 14 days; accepting adds membership | P1 | Backlog |
-| CORE-07 | As an owner, I want to change or remove members' roles. | Only owners can; changes take effect immediately | P2 | Backlog |
-| CORE-08 | As a viewer, I want a read-only view, so that I can follow along without breaking anything. | Edit controls hidden; DB rejects writes | P1 | Backlog |
+| CORE-01 | As a user, I want to sign up with a username/email and password, so that I can access MarryMoLu. | Unique username (3–30 chars, a–z 0–9 _ .); password ≥ 8; profile row created | P1 | Done |
+| CORE-02 | As a user, I want to sign in with Google, so that I don't need another password. | Google OAuth works on prod + previews; profile auto-created | P1 | Done |
+| CORE-03 | As a user, I want to log in with my username or email. | Either identifier works; generic error on failure | P1 | Done |
+| CORE-04 | As a user, I want to reset my password. | Email reset link; new password works | P2 | Done |
+| CORE-05 | As a user, I want to create multiple wedding projects, so that each wedding is kept separate. | Creator becomes owner; project list shows only my projects | P1 | Done |
+| CORE-06 | As an owner, I want to invite people as editor or viewer. | Invite link with role, expires in 14 days; accepting adds membership | P1 | Done |
+| CORE-07 | As an owner, I want to change or remove members' roles. | Only owners can; changes take effect immediately | P2 | Done |
+| CORE-08 | As a viewer, I want a read-only view, so that I can follow along without breaking anything. | Edit controls hidden; DB rejects writes | P1 | Done |
 
 ## Dashboard
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| DASH-01 | As a member, I want a countdown to the wedding day. | Days/hours/minutes from `wedding_date`; "Today!" state | P1 | Backlog |
-| DASH-02 | As a member, I want to see remaining, overdue and this-month tasks. | Counts + progress bar; tapping opens filtered task list | P1 | Backlog |
-| DASH-03 | As a member, I want to see my next 5 upcoming tasks. | Sorted by due date, excludes done | P2 | Backlog |
+| DASH-01 | As a member, I want a countdown to the wedding day. | Days/hours/minutes from `wedding_date`; "Today!" state | P1 | Done |
+| DASH-02 | As a member, I want to see remaining, overdue and this-month tasks. | Counts + progress bar; tapping opens filtered task list | P1 | Done |
+| DASH-03 | As a member, I want to see my next 5 upcoming tasks. | Sorted by due date, excludes done | P2 | Done |
 | DASH-04 | As a planner, I want seating and volunteer summaries. | % guests seated; shifts without volunteers | P3 | Backlog |
 
 ## To-do
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| TODO-01 | As an editor, I want to add, edit, complete and delete tasks. | Title required; due date, notes, assignee optional | P1 | Backlog |
-| TODO-02 | As an editor, I want to create coloured tags and attach them to tasks. | Tags unique per project; 8 colours | P1 | Backlog |
-| TODO-03 | As a member, I want tasks grouped by month. | Sections by due-date month; "No date" group last | P1 | Backlog |
-| TODO-04 | As a member, I want to filter by tag, status and assignee. | Filters combine; persisted in URL | P2 | Backlog |
+| TODO-01 | As an editor, I want to add, edit, complete and delete tasks. | Title required; due date, notes, assignee optional | P1 | Done |
+| TODO-02 | As an editor, I want to create coloured tags and attach them to tasks. | Tags unique per project; 8 colours | P1 | Done |
+| TODO-03 | As a member, I want tasks grouped by month. | Sections by due-date month; "No date" group last | P1 | Done |
+| TODO-04 | As a member, I want to filter by tag, status and assignee. | Filters combine; persisted in URL | P2 | Done |
 | TODO-05 | As an editor, I want to reorder tasks. | Drag or move up/down; order saved | P3 | Backlog |
-| TODO-06 | As an editor, I want to link a task to its Google Sheets row. | Store `Tab!A12`; "Open in Sheet" opens that cell | P1 | Backlog |
+| TODO-06 | As an editor, I want to link a task to its Google Sheets row. | Store `Tab!A12`; "Open in Sheet" opens that cell | P1 | Done |
 
 ## Seating
 | ID | Story | Acceptance criteria | Priority | Status |
@@ -62,7 +62,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 ## Google Sheets
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
-| SHEET-01 | As an owner, I want to link my timeline Google Sheet to a project. | Spreadsheet ID + tab saved | P1 | Backlog |
+| SHEET-01 | As an owner, I want to link my timeline Google Sheet to a project. | Spreadsheet ID + tab saved | P1 | Done |
 | SHEET-02 | As an editor, I want to import tasks from the sheet. | Column mapping; duplicates matched by row ref | P2 | Backlog |
 | SHEET-03 | As an editor, I want task status/date changes written back to the sheet. | Manual "Sync now"; result logged | P3 | Backlog |
 

@@ -11,6 +11,10 @@
   --color-foreground: #2e2a2b;
   --color-muted: #8a8285;
   --color-danger: #c0392b;
+}
+
+/* Fonts reference next/font variables set on <body>, so resolve them at use site. */
+@theme inline {
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-playfair), Georgia, serif;
 }
@@ -27,5 +31,5 @@
 body {
   background: var(--color-background);
   color: var(--color-foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-inter), system-ui, sans-serif;
 }

@@ -1,0 +1,63 @@
+export type Role = "owner" | "editor" | "viewer";
+
+export type ProjectDTO = {
+  externalId: string;
+  name: string;
+  coupleNames: string | null;
+  weddingDate: string | null;
+  venue: string | null;
+};
+
+export type MemberDTO = {
+  externalId: string;
+  role: Role;
+  profileExternalId: string;
+  username: string;
+  displayName: string | null;
+  email: string;
+};
+
+export type InviteDTO = {
+  externalId: string;
+  email: string;
+  role: Role;
+  token: string;
+  expiresAt: string;
+  acceptedAt: string | null;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Row = Record<string, any>;
+
+export function toProjectDTO(r: Row): ProjectDTO {
+  return {
+    externalId: r.external_id,
+    name: r.name,
+    coupleNames: r.couple_names ?? null,
+    weddingDate: r.wedding_date ?? null,
+    venue: r.venue ?? null,
+  };
+}
+
+export function toMemberDTO(r: Row): MemberDTO {
+  const p = r.core_profiles ?? {};
+  return {
+    externalId: r.external_id,
+    role: r.role,
+    profileExternalId: p.external_id,
+    username: p.username,
+    displayName: p.display_name ?? null,
+    email: p.email,
+  };
+}
+
+export function toInviteDTO(r: Row): InviteDTO {
+  return {
+    externalId: r.external_id,
+    email: r.email,
+    role: r.role,
+    token: r.token,
+    expiresAt: r.expires_at,
+    acceptedAt: r.accepted_at ?? null,
+  };
+}
