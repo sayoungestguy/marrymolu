@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, CheckSquare, HandHeart, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
+import { Armchair, Camera, CheckSquare, HandHeart, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/features/auth/actions";
@@ -10,6 +10,7 @@ const ITEMS: { href: string; label: string; icon: typeof Settings; short?: strin
   { href: "tasks", label: "Tasks", icon: CheckSquare },
   { href: "seating", label: "Seating", icon: Armchair },
   { href: "volunteers", label: "Volunteers", icon: HandHeart, short: "Helpers" },
+  { href: "photoshoot", label: "Photoshoot", icon: Camera, short: "Photos" },
   { href: "settings", label: "Settings", icon: Settings },
 ];
 
@@ -55,7 +56,7 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
 
       {/* Phone bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
-        {ITEMS.map(({ href, label, short, icon: Icon }) => (
+        {ITEMS.filter((i) => i.href !== "settings").map(({ href, label, short, icon: Icon }) => (
           <Link
             key={href}
             href={`${base}/${href}`}
