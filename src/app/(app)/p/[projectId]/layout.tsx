@@ -16,7 +16,7 @@ export default async function ProjectLayout({ children, params }: { children: Re
           </Link>
           <span className="flex min-w-0 items-center gap-1 pl-3 text-sm text-muted">
             <span className="truncate">{ctx.project.name}</span>
-            {!ctx.canEdit && <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-xs text-accent">View only</span>}
+            {!ctx.canEdit && <span className="shrink-0 rounded-full bg-blush px-2 py-0.5 text-xs text-accent">View only</span>}
             <Link href={`/p/${projectId}/settings`} aria-label="Settings" className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-foreground/5">
               <Settings className="h-5 w-5" />
             </Link>

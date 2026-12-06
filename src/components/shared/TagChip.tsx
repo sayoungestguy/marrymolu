@@ -8,7 +8,7 @@ export const TAG_CLASSES: Record<TagColor, string> = {
   sky: "bg-[#d9e8f2] text-[#234a66]",
   peach: "bg-[#f8e0d2] text-[#6f3b1f]",
   mint: "bg-[#d6efe6] text-[#1f5646]",
-  stone: "bg-[#e5e8e6] text-[#3d4744]",
+  stone: "bg-[#ece4d6] text-[#4a4237]",
 };
 
 export function TagChip({ name, color, children }: { name: string; color: TagColor; children?: React.ReactNode }) {

@@ -2,7 +2,7 @@
 
 > **Mockups:** every page is mocked up in [`mockup/`](./mockup/README.md). Open `mockup/index.html`.
 >
-> **Reference:** the palette, fonts and "wedding arch" countdown come from the couple's own planner (*Shen An & Joanne Wedding Planner*): forest green, plum-rose and a soft mint-grey, with Cormorant Garamond and Karla.
+> **Reference:** the palette, fonts and "wedding arch" countdown come from the couple's own planner (*Shen An & Joanne Wedding Planner*): forest green and plum-rose, with Cormorant Garamond and Karla. The base was later warmed to a cream background so the greens and pinks read as complementary accents.
 
 ## Principles
 1. **Elegant, but practical.** A garden-wedding palette with utilitarian layouts.
@@ -15,15 +15,16 @@ Defined in `src/app/globals.css` and `mockup/assets/styles.css`. Use as Tailwind
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` (mint-grey) | `#F2F5F3` | `#111917` | App background |
-| `surface` | `#FFFFFF` | `#192321` | Cards, lists, inputs |
-| `foreground` (ink) | `#1D2C29` | `#E7EEEB` | Body text; pressed filter pills |
-| `muted` | `#5D6D69` | `#9CAEA9` | Secondary text, labels |
-| `line` | `#D5DEDA` | `#2E3C39` | Borders, row dividers, empty progress track |
-| `primary` (forest green) | `#1F4A41` | `#245247` | Arch countdown, active nav, groom side, seating tables |
+| `background` (warm cream) | `#F8F2E7` | `#1A1714` | App background |
+| `surface` (ivory) | `#FFFCF6` | `#24201B` | Cards, lists, inputs |
+| `foreground` (warm ink) | `#2B2620` | `#F1EADF` | Body text; pressed filter pills |
+| `muted` | `#6E6457` | `#B4A898` | Secondary text, labels |
+| `line` | `#E6DCCB` | `#3A332B` | Borders, row dividers |
+| `primary` (forest green) | `#1F4A41` | `#2A5A4E` | Arch countdown, active nav, groom side, seating tables |
 | `primary-foreground` | `#F4F8F5` | `#F4F8F5` | Text on primary |
 | `accent` (plum-rose) | `#962F55` | `#E58AAB` | Primary buttons, progress fill, overdue, links, bride side |
 | `accent-foreground` | `#FFFFFF` | `#2A0A16` | Text on accent |
+| `blush` (soft pink) | `#F4DDE3` | `#4A2633` | Progress track, View-only badge, highlights, import result |
 | `danger` | `#B3261E` | `#F2B8B5` | Destructive actions only |
 
 **Tag colours** (stored as names in `todo_tags.color`), tuned to sit with green and plum:
@@ -87,6 +88,6 @@ Seating sides: **bride** = accent, **groom** = primary, **both** = gold `#B8954F
 - **Destructive actions:** a confirm step and the undo toast.
 
 ## Accessibility
-- WCAG AA contrast: forest/ink on mint and white on plum both pass. In dark mode, the accent switches to light pink with dark text.
+- WCAG AA contrast: forest/ink on cream and white on plum both pass. In dark mode, the accent switches to light pink with dark text.
 - Full keyboard support, including drag and drop. Visible 2px `accent` focus ring.
 - Respect `prefers-reduced-motion` and `prefers-color-scheme`.

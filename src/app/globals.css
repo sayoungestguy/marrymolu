@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
-/* MarryMoLu design tokens: see DESIGN.md (palette from the couple's reference planner) */
+/* MarryMoLu design tokens: see DESIGN.md (warm cream base; forest green + plum/blush pinks) */
 @theme {
-  --color-background: #f2f5f3;
-  --color-surface: #ffffff;
-  --color-foreground: #1d2c29;
-  --color-muted: #5d6d69;
-  --color-line: #d5deda;
+  --color-background: #f8f2e7;
+  --color-surface: #fffcf6;
+  --color-foreground: #2b2620;
+  --color-muted: #6e6457;
+  --color-line: #e6dccb;
   --color-primary: #1f4a41;
   --color-primary-foreground: #f4f8f5;
   --color-accent: #962f55;
   --color-accent-foreground: #ffffff;
   --color-danger: #b3261e;
   --color-gold: #b8954f;
+  --color-blush: #f4dde3;
 }
 
 /* Fonts are self-hosted via @fontsource (imported in layout.tsx). */
@@ -23,12 +24,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: #111917;
-    --color-surface: #192321;
-    --color-foreground: #e7eeeb;
-    --color-muted: #9caea9;
-    --color-line: #2e3c39;
-    --color-primary: #245247;
+    --color-background: #1a1714;
+    --color-surface: #24201b;
+    --color-foreground: #f1eadf;
+    --color-muted: #b4a898;
+    --color-line: #3a332b;
+    --color-primary: #2a5a4e;
+    --color-blush: #4a2633;
     --color-accent: #e58aab;
     --color-accent-foreground: #2a0a16;
     --color-danger: #f2b8b5;

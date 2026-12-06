@@ -31,6 +31,8 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | TODO-04 | As a member, I want to filter by tag, status and assignee. | Filters combine; persisted in URL | P2 | Done |
 | TODO-05 | As an editor, I want to reorder tasks. | Drag or move up/down; order saved | P3 | Backlog |
 | TODO-06 | As an editor, I want to link a task to its Google Sheets row. | Store `Tab!A12`; "Open in Sheet" opens that cell | P1 | Done |
+| TODO-07 | As an editor, I want to download a task template (.xlsx or .csv). | Template has Title, Due date, Status, Tags, Assignee, Notes, Sheet row headers + example rows | P1 | Done |
+| TODO-08 | As an editor, I want to import my existing tasks from an Excel or CSV file. | Preview with per-row errors; skip duplicates; auto-create tags; match assignees by name; ≤ 500 rows | P1 | Done |
 
 ## Seating
 | ID | Story | Acceptance criteria | Priority | Status |

@@ -45,7 +45,7 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
             <span className="hidden xl:inline">All projects</span>
           </Link>
         </nav>
-        {viewOnly && <span className="mb-2 hidden rounded-full bg-accent/15 text-accent px-3 py-1 text-center text-xs xl:block">View only</span>}
+        {viewOnly && <span className="mb-2 hidden rounded-full bg-blush text-accent px-3 py-1 text-center text-xs xl:block">View only</span>}
         <form action={signOut}>
           <button title="Log out" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-foreground/5">
             <LogOut className="h-5 w-5 shrink-0" />
