@@ -100,7 +100,7 @@ Published tables: `todo_tasks`, `seating_assignments`, `volunteer_shifts`. Clien
 
 ## Deployment
 - GitHub `main` deploys to production at **marrymolu.vercel.app**. PRs get preview URLs.
-- Migrations: `npx supabase link` then `npx supabase db push`.
+- Migrations: **auto-applied** by `.github/workflows/supabase-migrate.yml` when `supabase/migrations/**` changes on `main` (needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`). Can also be run manually from the Actions tab.
 - **Env vars (Vercel):** `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `GOOGLE_SERVICE_ACCOUNT_JSON`, `CRON_SECRET`.
 - Supabase Auth URL config: Site URL `https://marrymolu.vercel.app`. Redirects `https://marrymolu.vercel.app/**` and `https://*-<team>.vercel.app/**`.
 

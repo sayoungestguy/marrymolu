@@ -13,7 +13,7 @@ Read `ARCHITECTURE.md` and `DESIGN.md` before making non-trivial changes.
 1. **Never expose internal `id` or FK columns to the client.** Use `external_id` in URLs, params and responses. Map DB rows to DTOs in `src/features/<domain>/types.ts` and cover each mapper with `assertNoInternalIds` (`src/lib/dto.ts`).
 2. **Table naming:** `<feature>_<function>` (e.g. `seating_guests`). Every new table gets: `id bigint identity PK`, `external_id uuid unique`, `project_id` (if project-scoped), `created_at`, `updated_at` + trigger, `created_by`.
 3. **RLS on every new table.** Use `core_is_member` for select and `core_can_edit` for write. Policy names follow `<table>_<action>_<who>`.
-4. **Never edit an applied migration.** Add a new one.
+4. **Never edit an applied migration.** Add a new one. Merging to `main` deploys migrations to production automatically, so test them locally first.
 5. **Mobile-first.** Every UI must work at 375 px width with touch. Any drag interaction needs a tap alternative. Inputs ≥ 16 px.
 6. **Use design tokens** (`bg-primary`, `text-muted`…), not raw hex values.
 7. **Viewer role:** hide edit controls in the UI, but rely on RLS for enforcement.
