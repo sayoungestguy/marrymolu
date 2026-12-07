@@ -9,7 +9,9 @@ import { useCallback, useEffect, useId, useMemo, useState, useTransition } from 
 import { applySeating, assignGuest } from "../actions";
 import { suggestSeating, type Suggestion } from "../recommend";
 import type { ConstraintDTO, GuestDTO, Side, TableDTO } from "../types";
+import { ExportMenu } from "./ExportMenu";
 import { GuestChip } from "./GuestChip";
+import { ImportGuestsButton } from "./ImportGuestsDialog";
 import { GuestDialog } from "./GuestDialog";
 import { TableCard } from "./TableCard";
 import { TableDialog } from "./TableDialog";
@@ -137,8 +139,11 @@ export function SeatingBoard({
             {pending && " · saving…"}
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+          {canEdit && <ImportGuestsButton projectExternalId={projectExternalId} />}
+          <ExportMenu projectExternalId={projectExternalId} guests={guests} tables={tables} />
         {canEdit && (
-          <div className="flex flex-wrap gap-2">
+          <>
             <button onClick={() => setDialog({ kind: "table" })} className={ui.btnGhost}><Plus className="h-4 w-4" /> Table</button>
             <button
               onClick={runSuggest}
@@ -147,8 +152,9 @@ export function SeatingBoard({
             >
               <Sparkles className="h-4 w-4" /> Suggest seating
             </button>
-          </div>
+          </>
         )}
+        </div>
       </header>
 
       {error && <p role="alert" className="mb-4 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
