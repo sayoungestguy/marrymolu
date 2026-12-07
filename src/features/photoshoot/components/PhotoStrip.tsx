@@ -8,7 +8,6 @@ import { MAX_PHOTO_BYTES, MAX_PHOTOS_PER_LOCATION } from "../route";
 import type { LocationDTO, PhotoDTO } from "../types";
 import { Modal } from "@/components/shared/Modal";
 import { compressImage } from "@/lib/image";
-import { createClient } from "@/lib/supabase/client";
 
 const EXT_BY_TYPE: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
 
@@ -25,6 +24,8 @@ export function PhotoStrip({ pid, location, canEdit }: { pid: string; location: 
     const list = [...files].slice(0, room);
     if (files.length > room) setError(`Up to ${MAX_PHOTOS_PER_LOCATION} photos per location.`);
     setUploading(list.length);
+    // Load the Supabase browser client only when someone actually uploads.
+    const { createClient } = await import("@/lib/supabase/client");
     const supabase = createClient();
     for (const file of list) {
       try {
