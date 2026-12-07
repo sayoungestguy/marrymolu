@@ -101,6 +101,12 @@ Published tables: `todo_tasks`, `seating_assignments`, `volunteer_shifts`. Clien
 ## Task import (Excel/CSV)
 Files are parsed **in the browser** (`read-excel-file` for .xlsx, `papaparse` for .csv), and the template is generated there too (`write-excel-file`). Nothing is uploaded to Storage. `features/tasks/import.ts` maps headers (with aliases) and validates each row; only clean rows are sent as JSON to the `importTasks` server action. That action re-validates them with zod, creates missing tags, matches assignees by username/display name, bulk-inserts the tasks, and returns only counts and warnings.
 
+## Performance
+- Vercel functions run in `sin1` (`vercel.json`), next to the Supabase database, so each query is a few ms instead of a trans-Pacific hop.
+- Auth uses `supabase.auth.getClaims()` (local JWT check with asymmetric signing keys), not `getUser()`, so requests don't call the Auth server.
+- `getProjectContext` loads the project and the caller's membership in one query, in parallel with the profile lookup.
+- `loading.tsx` skeletons make navigation respond immediately; heavy client libraries are imported on demand.
+
 ## Deployment
 - GitHub `main` deploys to production at **marrymolu.vercel.app**. PRs get preview URLs.
 - Migrations: **auto-applied** by `.github/workflows/supabase-migrate.yml` when `supabase/migrations/**` changes on `main` (needs repo secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_ID`). Can also be run manually from the Actions tab.

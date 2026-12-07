@@ -18,12 +18,17 @@ export type ProjectContext = {
   project: ProjectDTO;
 };
 
-export const getCurrentUser = cache(async () => {
+/** Verified auth user id (JWT `sub`), checked locally via getClaims. */
+const getAuthUser = cache(async () => {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) redirect("/login");
+  return { supabase, user: { id: claims.sub as string, email: (claims.email as string | undefined) ?? null } };
+});
+
+export const getCurrentUser = cache(async () => {
+  const { supabase, user } = await getAuthUser();
   const { data: profile } = await supabase
     .from("core_profiles")
     .select("id, external_id, username, display_name, email")
@@ -35,22 +40,22 @@ export const getCurrentUser = cache(async () => {
 
 export const getProjectContext = cache(async (projectExternalId: string): Promise<ProjectContext> => {
   if (!z.uuid().safeParse(projectExternalId).success) notFound();
-  const { supabase, profile } = await getCurrentUser();
+  const { supabase, user } = await getAuthUser();
 
-  const { data: project } = await supabase
-    .from("core_projects")
-    .select("id, external_id, name, couple_names, wedding_date, venue, time_zone")
-    .eq("external_id", projectExternalId)
-    .maybeSingle();
-  if (!project) notFound();
-
-  const { data: member } = await supabase
-    .from("core_project_members")
-    .select("role")
-    .eq("project_id", project.id)
-    .eq("user_id", profile.id)
-    .maybeSingle();
-  if (!member) notFound();
+  // One round trip: the project plus the caller's own membership, run in parallel with the profile lookup.
+  const [{ profile }, { data: project }] = await Promise.all([
+    getCurrentUser(),
+    supabase
+      .from("core_projects")
+      .select(
+        "id, external_id, name, couple_names, wedding_date, venue, time_zone, core_project_members!inner(role, core_profiles!inner(auth_user_id))",
+      )
+      .eq("external_id", projectExternalId)
+      .eq("core_project_members.core_profiles.auth_user_id", user.id)
+      .maybeSingle(),
+  ]);
+  const member = project?.core_project_members?.[0];
+  if (!project || !member) notFound();
 
   const role = member.role as Role;
   return {

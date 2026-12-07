@@ -20,9 +20,10 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims verifies the JWT locally (asymmetric signing keys) and refreshes the
+  // session when needed, so there is no Auth-server round trip on every request.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ?? null;
 
   const path = request.nextUrl.pathname;
   if (!user && PROTECTED.some((p) => path.startsWith(p))) {
