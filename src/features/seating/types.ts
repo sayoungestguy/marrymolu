@@ -16,7 +16,10 @@ export type GuestDTO = {
   tableExternalId: string | null;
 };
 
-export type TableDTO = { externalId: string; name: string; capacity: number; shape: "round" | "rect" };
+export type TablePosition = { x: number; y: number }; // fractions (0..1) of the floor-plan image
+export type TableDTO = { externalId: string; name: string; capacity: number; shape: "round" | "rect"; position?: TablePosition | null };
+
+export type FloorplanDTO = { externalId: string; url: string; width: number; height: number };
 
 export type ConstraintDTO = { externalId: string; guestA: string; guestB: string; type: ConstraintType };
 
@@ -39,7 +42,17 @@ export function toGuestDTO(r: Row): GuestDTO {
 }
 
 export function toTableDTO(r: Row): TableDTO {
-  return { externalId: r.external_id, name: r.name, capacity: r.capacity, shape: r.shape === "rect" ? "rect" : "round" };
+  return {
+    externalId: r.external_id,
+    name: r.name,
+    capacity: r.capacity,
+    shape: r.shape === "rect" ? "rect" : "round",
+    position: r.is_placed ? { x: Number(r.pos_x), y: Number(r.pos_y) } : null,
+  };
+}
+
+export function toFloorplanDTO(r: Row, url: string): FloorplanDTO {
+  return { externalId: r.external_id, url, width: r.width, height: r.height };
 }
 
 export function toConstraintDTO(r: Row): ConstraintDTO {

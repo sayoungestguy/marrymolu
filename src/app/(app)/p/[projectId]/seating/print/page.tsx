@@ -1,6 +1,7 @@
 import { getProjectContext } from "@/features/projects/context";
 import { PrintBar } from "@/features/seating/components/PrintButton";
-import { listGuests, listTables } from "@/features/seating/queries";
+import { pinLabel } from "@/features/seating/floorplan";
+import { getFloorplan, listGuests, listTables } from "@/features/seating/queries";
 import type { GuestDTO } from "@/features/seating/types";
 import { formatDate } from "@/lib/dates";
 
@@ -11,7 +12,7 @@ const byName = (a: GuestDTO, b: GuestDTO) => a.name.localeCompare(b.name);
 export default async function SeatingPrintPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
-  const [guests, tables] = await Promise.all([listGuests(ctx.id), listTables(ctx.id)]);
+  const [guests, tables, floorplan] = await Promise.all([listGuests(ctx.id), listTables(ctx.id), getFloorplan(ctx.id)]);
   const invited = guests.filter((g) => g.rsvp !== "declined");
   const atTable = (id: string) => invited.filter((g) => g.tableExternalId === id).sort(byName);
   const unseated = invited.filter((g) => !g.tableExternalId || !tables.some((t) => t.externalId === g.tableExternalId)).sort(byName);
@@ -30,6 +31,25 @@ export default async function SeatingPrintPage({ params }: { params: Promise<{ p
           {seatedCount} of {invited.length} guests seated · {tables.length} tables
         </p>
       </header>
+
+      {floorplan && tables.some((t) => t.position) && (
+        <section className="mb-6 break-after-page">
+          <div className="relative w-full overflow-hidden rounded-xl border border-line bg-white print:rounded-none print:border-neutral-400" style={{ aspectRatio: `${floorplan.width} / ${floorplan.height}` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={floorplan.url} alt="Venue floor plan" className="h-full w-full object-contain" />
+            {tables.filter((t) => t.position).map((t) => (
+              <span
+                key={t.externalId}
+                style={{ left: `${t.position!.x * 100}%`, top: `${t.position!.y * 100}%` }}
+                className="absolute flex h-8 min-w-8 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-primary bg-white px-1 text-[10px] font-bold leading-none text-black shadow print:shadow-none"
+              >
+                {pinLabel(t.name)}
+                <span className="text-[8px] font-normal">{atTable(t.externalId).length}/{t.capacity}</span>
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
 
       {tables.length === 0 ? (
         <p className="text-center text-muted">No tables yet.</p>

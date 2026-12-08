@@ -4,12 +4,15 @@ import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useDroppable, useSensor, useSensors,
   type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
-import { Plus, Search, Sparkles, UserPlus } from "lucide-react";
+import { LayoutGrid, Map as MapIcon, Plus, Search, Sparkles, UserPlus } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import { applySeating, assignGuest } from "../actions";
 import { suggestSeating, type Suggestion } from "../recommend";
-import type { ConstraintDTO, GuestDTO, Side, TableDTO } from "../types";
+import type { ConstraintDTO, FloorplanDTO, GuestDTO, Side, TableDTO } from "../types";
 import { ExportMenu } from "./ExportMenu";
+import { FloorplanUpload } from "./FloorplanUpload";
+import { FloorplanView } from "./FloorplanView";
+import { NumberedTablesDialog } from "./NumberedTablesDialog";
 import { GuestChip } from "./GuestChip";
 import { ImportGuestsButton } from "./ImportGuestsDialog";
 import { GuestDialog } from "./GuestDialog";
@@ -17,7 +20,7 @@ import { TableCard } from "./TableCard";
 import { TableDialog } from "./TableDialog";
 import { ui } from "@/lib/ui";
 
-type Dialog = { kind: "guest"; guest?: GuestDTO } | { kind: "table"; table?: TableDTO } | null;
+type Dialog = { kind: "guest"; guest?: GuestDTO } | { kind: "table"; table?: TableDTO } | { kind: "numbered" } | null;
 type Seats = Record<string, string | null>;
 const OFFLINE = "Couldn't save that change. Check your connection and try again.";
 
@@ -33,10 +36,14 @@ function UnseatedZone({ canEdit, children }: { canEdit: boolean; children: React
 }
 
 export function SeatingBoard({
-  projectExternalId, canEdit, guests, tables, constraints,
+  projectExternalId, canEdit, guests, tables, constraints, floorplan = null,
 }: {
-  projectExternalId: string; canEdit: boolean; guests: GuestDTO[]; tables: TableDTO[]; constraints: ConstraintDTO[];
+  projectExternalId: string; canEdit: boolean; guests: GuestDTO[]; tables: TableDTO[]; constraints: ConstraintDTO[]; floorplan?: FloorplanDTO | null;
 }) {
+  const [view, setView] = useState<"plan" | "cards">(floorplan ? "plan" : "cards");
+  const hadPlan = Boolean(floorplan);
+  useEffect(() => setView(hadPlan ? "plan" : "cards"), [hadPlan]);
+  const showPlan = view === "plan" && floorplan;
   // Optimistic seat map; re-synced whenever the server sends fresh data.
   const [seats, setSeats] = useState<Seats>(() => seatsFrom(guests));
   useEffect(() => setSeats(seatsFrom(guests)), [guests]);
@@ -140,6 +147,17 @@ export function SeatingBoard({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {floorplan && (
+            <div className="flex rounded-xl bg-foreground/5 p-1 text-sm" role="group" aria-label="Seating view">
+              <button onClick={() => setView("plan")} aria-pressed={view === "plan"} className={`flex min-h-9 items-center gap-1.5 rounded-lg px-3 ${view === "plan" ? "bg-surface shadow-sm" : "text-muted"}`}>
+                <MapIcon className="h-4 w-4" /> Plan
+              </button>
+              <button onClick={() => setView("cards")} aria-pressed={view === "cards"} className={`flex min-h-9 items-center gap-1.5 rounded-lg px-3 ${view === "cards" ? "bg-surface shadow-sm" : "text-muted"}`}>
+                <LayoutGrid className="h-4 w-4" /> Cards
+              </button>
+            </div>
+          )}
+          {canEdit && !floorplan && <FloorplanUpload projectExternalId={projectExternalId} />}
           {canEdit && <ImportGuestsButton projectExternalId={projectExternalId} />}
           <ExportMenu projectExternalId={projectExternalId} guests={guests} tables={tables} />
         {canEdit && (
@@ -247,6 +265,21 @@ export function SeatingBoard({
           )}
         </aside>
 
+        {showPlan ? (
+          <FloorplanView
+            projectExternalId={projectExternalId}
+            canEdit={canEdit}
+            floorplan={floorplan}
+            tables={tables}
+            guests={live}
+            selected={selected}
+            onSeat={(tableId) => selected && move(selected, tableId)}
+            onEditGuest={(g) => setDialog({ kind: "guest", guest: g })}
+            onUnseat={(g) => move(g.externalId, null)}
+            onEditTable={(t) => setDialog({ kind: "table", table: t })}
+            onSetUpTables={() => setDialog({ kind: "numbered" })}
+          />
+        ) : (
         <section className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
           {tables.map((t) => (
             <TableCard
@@ -272,6 +305,7 @@ export function SeatingBoard({
           )}
           {!canEdit && tables.length === 0 && <p className={ui.muted}>No tables yet.</p>}
         </section>
+        )}
       </div>
 
       <DragOverlay>
@@ -289,6 +323,9 @@ export function SeatingBoard({
           relationships={relationships}
           onClose={closeDialog}
         />
+      )}
+      {dialog?.kind === "numbered" && (
+        <NumberedTablesDialog projectExternalId={projectExternalId} existing={tables.length} onClose={closeDialog} />
       )}
       {dialog?.kind === "table" && (
         <TableDialog projectExternalId={projectExternalId} table={dialog.table} nextName={`Table ${tables.length + 1}`} onClose={closeDialog} />

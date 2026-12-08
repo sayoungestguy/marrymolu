@@ -91,3 +91,6 @@ Seating sides: **bride** = accent, **groom** = primary, **both** = gold `#B8954F
 - WCAG AA contrast: forest/ink on cream and white on plum both pass. In dark mode, the accent switches to light pink with dark text.
 - Full keyboard support, including drag and drop. Visible 2px `accent` focus ring.
 - Respect `prefers-reduced-motion` and `prefers-color-scheme`.
+
+### Floor-plan table pin
+A round pin on the venue plan showing the table number (Cormorant) and `seated/capacity`, with a 44 px minimum tap target. Fill shows occupancy: **empty** surface with a faint forest ring, **some seats** blush, **full** forest, **over capacity** plum. It grows with a plum ring when it's a drop target or a guest is selected. Place mode uses a crosshair cursor and a "Tap the plan where Table N is" banner.
