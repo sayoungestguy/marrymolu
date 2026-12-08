@@ -1,3 +1,4 @@
+import { HelpTip } from "@/components/shared/HelpTip";
 import { AlertCircle, CalendarDays, CheckCircle2, ListTodo } from "lucide-react";
 import Link from "next/link";
 import { ArchCountdown } from "@/components/shared/Countdown";
@@ -34,7 +35,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
   return (
     <div className="space-y-6">
       <header>
-        <h1 className={ui.h1}>{project.name}</h1>
+        <h1 className={`${ui.h1} flex items-center gap-1`}>{project.name}<HelpTip topic="dashboard" /></h1>
         <p className={ui.muted}>{[project.coupleNames, project.venue, formatDate(project.weddingDate)].filter(Boolean).join(" · ")}</p>
         {project.church && (
           <p className={`${ui.muted} text-sm`}>

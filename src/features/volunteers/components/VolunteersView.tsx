@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import { AlertTriangle, Check, MapPin, Pencil, Phone, Plus, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
@@ -51,7 +52,7 @@ export function VolunteersView({
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className={ui.h1}>Volunteers</h1>
+          <h1 className={`${ui.h1} flex items-center gap-1`}>Volunteers<HelpTip topic="volunteers" /></h1>
           <p className={ui.muted}>
             {shifts.length} {shifts.length === 1 ? "duty" : "duties"} · {filled} filled · {checkedIn} checked in · {members.length} {members.length === 1 ? "volunteer" : "volunteers"}
           </p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import { Church } from "lucide-react";
 import { useActionState, useState } from "react";
 import type { ProjectDTO } from "../types";
@@ -48,6 +49,7 @@ export function ProjectForm({ action, project, submitLabel }: { action: Action; 
             <span className="font-bold">Church ceremony</span>
             <span className="block text-sm text-muted">Add a church service before the banquet. Guests can then be invited to the church, the banquet or both.</span>
           </span>
+          <HelpTip topic="church" className="ml-auto self-start" />
         </label>
         {hasChurch && (
           <div className="mt-3 grid gap-4 sm:grid-cols-2">

@@ -1,10 +1,12 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import {
   DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useDroppable, useSensor, useSensors,
   type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
 import { LayoutGrid, Map as MapIcon, Plus, Search, Sparkles, UserPlus } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useState, useTransition } from "react";
 import { applySeating, assignGuest } from "../actions";
 import { suggestSeating, type Suggestion } from "../recommend";
@@ -14,7 +16,6 @@ import { FloorplanUpload } from "./FloorplanUpload";
 import { FloorplanView } from "./FloorplanView";
 import { NumberedTablesDialog } from "./NumberedTablesDialog";
 import { GuestChip } from "./GuestChip";
-import { ImportGuestsButton } from "./ImportGuestsDialog";
 import { GuestDialog } from "./GuestDialog";
 import { TableCard } from "./TableCard";
 import { TableDialog } from "./TableDialog";
@@ -140,7 +141,7 @@ export function SeatingBoard({
     <DndContext id={dndId} sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className={ui.h1}>Seating</h1>
+          <h1 className={`${ui.h1} flex items-center gap-1`}>Seating<HelpTip topic="seating" /></h1>
           <p className={ui.muted}>
             {seatedCount} of {active.length} guests seated · {tables.length} {tables.length === 1 ? "table" : "tables"}
             {pending && " · saving…"}
@@ -158,7 +159,6 @@ export function SeatingBoard({
             </div>
           )}
           {canEdit && !floorplan && <FloorplanUpload projectExternalId={projectExternalId} />}
-          {canEdit && <ImportGuestsButton projectExternalId={projectExternalId} />}
           <ExportMenu projectExternalId={projectExternalId} guests={guests} tables={tables} />
         {canEdit && (
           <>
@@ -256,7 +256,7 @@ export function SeatingBoard({
             ))}
             {filtered.length === 0 && (
               <p className="py-6 text-center text-sm text-muted">
-                {guests.length === 0 ? "No guests yet. Add your first guest." : seatedCount === active.length && !showSeated ? "Everyone is seated 🎉" : "No guests match these filters."}
+                {guests.length === 0 ? <>No banquet guests yet. Import or add them on the <Link href={`/p/${projectExternalId}/guests`} className="font-bold text-accent underline">Guests page</Link>.</> : seatedCount === active.length && !showSeated ? "Everyone is seated 🎉" : "No guests match these filters."}
               </p>
             )}
           </UnseatedZone>
@@ -328,7 +328,7 @@ export function SeatingBoard({
         <NumberedTablesDialog projectExternalId={projectExternalId} existing={tables.length} onClose={closeDialog} />
       )}
       {dialog?.kind === "table" && (
-        <TableDialog projectExternalId={projectExternalId} table={dialog.table} nextName={`Table ${tables.length + 1}`} onClose={closeDialog} />
+        <TableDialog projectExternalId={projectExternalId} table={dialog.table} existingNames={tables.map((t) => t.name)} onClose={closeDialog} />
       )}
     </DndContext>
   );

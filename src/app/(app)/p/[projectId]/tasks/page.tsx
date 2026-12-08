@@ -1,3 +1,4 @@
+import { HelpTip } from "@/components/shared/HelpTip";
 import { Plus, Tags } from "lucide-react";
 import Link from "next/link";
 import { getProjectContext } from "@/features/projects/context";
@@ -39,7 +40,7 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className={ui.h1}>Tasks</h1>
+          <h1 className={`${ui.h1} flex items-center gap-1`}>Tasks<HelpTip topic="tasks" /></h1>
           <p className={ui.muted}>{tasks.filter((t) => t.status !== "done").length} remaining of {tasks.length}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

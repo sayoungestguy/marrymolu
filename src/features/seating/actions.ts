@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FLOORPLAN_BUCKET, isValidFloorplanPath, missingNumberedTables } from "./floorplan";
-import { bulkEventsSchema, floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
+import { bulkDeleteSchema, bulkEventsSchema, floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
 import { nameKey } from "./import";
 import { eventFlags, type ConstraintType, type GuestEvents } from "./types";
 import type { ActionState } from "@/lib/action-state";
@@ -334,14 +334,16 @@ export async function setTablePositions(
 /** Create "Table 1".."Table n" that don't exist yet. */
 export async function createNumberedTables(pid: string, _: ActionState, form: FormData): Promise<ActionState> {
   const { ctx, supabase } = await editable(pid);
-  const parsed = numberedTablesSchema.safeParse({ count: form.get("count"), capacity: form.get("capacity") });
+  const parsed = numberedTablesSchema.safeParse({
+    count: form.get("count"), capacity: form.get("capacity"), start: form.get("start") || undefined, shape: form.get("shape") || undefined,
+  });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { data: existing } = await supabase.from("seating_tables").select("name").eq("project_id", ctx.id);
-  const names = missingNumberedTables((existing ?? []).map((t) => t.name), parsed.data.count);
+  const names = missingNumberedTables((existing ?? []).map((t) => t.name), parsed.data.count, parsed.data.start);
   if (!names.length) return { message: "Those tables already exist." };
   const { error } = await supabase
     .from("seating_tables")
-    .insert(names.map((name) => ({ project_id: ctx.id, name, capacity: parsed.data.capacity })));
+    .insert(names.map((name) => ({ project_id: ctx.id, name, capacity: parsed.data.capacity, shape: parsed.data.shape })));
   if (error) return { error: "Could not create the tables." };
   refresh(pid);
   return { message: `Added ${names.length} table${names.length === 1 ? "" : "s"}.` };
@@ -361,4 +363,24 @@ export async function setGuestEvents(pid: string, guestIds: string[], events: Gu
   }
   refresh(pid);
   return {};
+}
+
+/** Delete many guests at once. Their seats and keep-together/apart rules go with them (on delete cascade). */
+export async function deleteGuests(pid: string, guestIds: string[]): Promise<{ error?: string; deleted?: number }> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = bulkDeleteSchema.safeParse(guestIds);
+  if (!parsed.success) return { error: "Invalid selection." };
+  const ids = [...(await resolveIds(supabase, "seating_guests", ctx.id, parsed.data)).values()];
+  let deleted = 0;
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200);
+    const { error } = await supabase.from("seating_guests").delete().eq("project_id", ctx.id).in("id", chunk);
+    if (error) {
+      if (deleted) refresh(pid);
+      return { error: deleted ? `Deleted ${deleted}, but the rest couldn't be removed. Try again.` : "Could not delete the guests." };
+    }
+    deleted += chunk.length;
+  }
+  refresh(pid);
+  return { deleted };
 }

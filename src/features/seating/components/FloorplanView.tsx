@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import { Check, Hash, ImageOff, MapPin, Minus, Pencil, Plus, SkipForward, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Modal } from "@/components/shared/Modal";
@@ -147,7 +148,7 @@ export function FloorplanView({
           {tables.length === 0 ? (
             <span>No tables yet. Use <b>Set up tables</b> to create them from the plan.</span>
           ) : next ? (
-            <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-accent" /> Tap the plan where <b>{next.name}</b> is.</span>
+            <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-accent" /> Tap the plan where <b>{next.name}</b> is.<HelpTip topic="floorplanPlace" className="-my-2" /></span>
           ) : unplaced.length > 0 ? (
             <span className="flex items-center gap-1.5">
               Skipped: {unplaced.map((t) => t.name).join(", ")}.

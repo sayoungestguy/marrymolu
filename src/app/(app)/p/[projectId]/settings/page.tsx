@@ -1,3 +1,4 @@
+import { HelpTip } from "@/components/shared/HelpTip";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { changeMemberRole, deleteProject, removeMember, revokeInvite, updateProject } from "@/features/projects/actions";
 import { InviteForm } from "@/features/projects/components/InviteForm";
@@ -56,7 +57,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
       </section>
 
       <section className={ui.card}>
-        <h2 className="mb-4 font-display text-xl">People</h2>
+        <h2 className="mb-4 flex items-center gap-1 font-display text-xl">People<HelpTip topic="invite" /></h2>
         <ul className="divide-y divide-line">
           {members.map((m) => {
             const isSelf = m.profileExternalId === profile.external_id;

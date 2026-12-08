@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Modal } from "@/components/shared/Modal";
@@ -69,6 +70,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
   return (
     <Modal title="Import guests" onClose={onClose}>
       <p className={`${ui.muted} mb-4 text-sm`}>
+        <HelpTip topic="guestImport" className="float-right -mr-2 -mt-2" />
         Bring your guest list over from Excel or Google Sheets. Start from the template; a Table column seats banquet guests straight away, and an Event column (Church, Banquet or Both) says who comes to what.
       </p>
       <div className="mb-4 flex flex-wrap gap-2">

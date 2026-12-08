@@ -1,11 +1,13 @@
 "use client";
 
-import { Church, Download, Pencil, Search, UserPlus, UtensilsCrossed } from "lucide-react";
+import { HelpTip } from "@/components/shared/HelpTip";
+import { Church, Download, Pencil, Search, Trash2, UserPlus, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { downloadCsv, downloadXlsx } from "@/lib/spreadsheet";
+import { Modal } from "@/components/shared/Modal";
 import { ui } from "@/lib/ui";
-import { setGuestEvents } from "../actions";
+import { deleteGuests, setGuestEvents } from "../actions";
 import { guestListRows } from "../export";
 import { GUEST_WIDTHS } from "../template";
 import { EVENT_LABEL, EVENTS, type ConstraintDTO, type GuestDTO, type GuestEvents, type Rsvp, type Side, type TableDTO } from "../types";
@@ -78,6 +80,10 @@ export function GuestsView({
   const [events, setEvents] = useState<Record<string, GuestEvents>>(() => eventsOf(guests));
   useEffect(() => setEvents(eventsOf(guests)), [guests]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [removed, setRemoved] = useState<Set<string>>(new Set()); // optimistic deletes
+  useEffect(() => setRemoved(new Set()), [guests]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [typed, setTyped] = useState("");
   const [dialog, setDialog] = useState<{ guest?: GuestDTO } | null>(null);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
@@ -87,7 +93,10 @@ export function GuestsView({
   const [side, setSide] = useState<Side | "all">("all");
   const [rsvp, setRsvp] = useState<Rsvp | "">("");
 
-  const live = useMemo(() => guests.map((g) => ({ ...g, events: events[g.externalId] ?? g.events })), [guests, events]);
+  const live = useMemo(
+    () => guests.filter((g) => !removed.has(g.externalId)).map((g) => ({ ...g, events: events[g.externalId] ?? g.events })),
+    [guests, events, removed],
+  );
   const tableName = useMemo(() => new Map(tables.map((t) => [t.externalId, t.name])), [tables]);
   const relationships = useMemo(() => [...new Set(guests.map((g) => g.relationship).filter((r): r is string => !!r))].sort(), [guests]);
 
@@ -123,16 +132,33 @@ export function GuestsView({
     [events, projectExternalId],
   );
 
+  const removeSelected = () => {
+    const ids = [...selected];
+    setConfirmDelete(false);
+    setTyped("");
+    setRemoved((s) => new Set([...s, ...ids]));
+    setSelected(new Set());
+    setError(undefined);
+    start(async () => {
+      const r = await deleteGuests(projectExternalId, ids).catch(() => ({ error: OFFLINE, deleted: 0 }));
+      if (r.error) {
+        setRemoved((s) => { const n = new Set(s); ids.forEach((id) => n.delete(id)); return n; });
+        setError(r.error);
+      }
+    });
+  };
+  const deletingAll = selected.size > 0 && selected.size === live.length;
+
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const allShownSelected = filtered.length > 0 && filtered.every((g) => selected.has(g.externalId));
-  const bulk = canEdit && hasChurch;
+  const bulk = canEdit;
   const closeDialog = useCallback(() => setDialog(null), []);
 
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className={ui.h1}>Guests</h1>
+          <h1 className={`${ui.h1} flex items-center gap-1`}>Guests<HelpTip topic="guests" /></h1>
           <p className={ui.muted}>
             {counts.total} guests · {counts.attending} attending · {counts.pending} pending{pending && " · saving…"}
           </p>
@@ -199,12 +225,20 @@ export function GuestsView({
       {bulk && selected.size > 0 && (
         <div className="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-primary/40 bg-surface p-3 shadow-lg" role="region" aria-label="Bulk actions">
           <b className="text-sm">{selected.size} selected</b>
-          <span className="text-sm text-muted">Invite to:</span>
-          {EVENTS.map((e) => (
-            <button key={e} onClick={() => apply([...selected], e)} className={`${ui.btnGhost} min-h-9 px-3 py-1 text-sm`}>
-              {e === "both" ? "Church + banquet" : EVENT_LABEL[e]}
-            </button>
-          ))}
+          <HelpTip topic="guestBulk" className="-my-2" />
+          {hasChurch && (
+            <>
+              <span className="text-sm text-muted">Invite to:</span>
+              {EVENTS.map((e) => (
+                <button key={e} onClick={() => apply([...selected], e)} className={`${ui.btnGhost} min-h-9 px-3 py-1 text-sm`}>
+                  {e === "both" ? "Church + banquet" : EVENT_LABEL[e]}
+                </button>
+              ))}
+            </>
+          )}
+          <button onClick={() => setConfirmDelete(true)} className={`${ui.btnDanger} min-h-9 px-3 py-1 text-sm`}>
+            <Trash2 className="h-4 w-4" /> Delete {selected.size}
+          </button>
           <button onClick={() => setSelected(new Set())} className="ml-auto text-sm text-muted underline">Clear</button>
         </div>
       )}
@@ -254,6 +288,27 @@ export function GuestsView({
           )}
         </ul>
       </section>
+
+      {confirmDelete && (
+        <Modal title="Delete guests" onClose={() => { setConfirmDelete(false); setTyped(""); }}>
+          <p className="mb-1 font-display text-2xl">Delete {deletingAll ? `all ${selected.size}` : selected.size} guest{selected.size === 1 ? "" : "s"}?</p>
+          <p className="mb-4 text-sm text-muted">
+            Their seats and any keep-together / keep-apart rules are removed too. Tables stay. This can’t be undone, so download the list first if you might need it.
+          </p>
+          {deletingAll && (
+            <label className="mb-4 block">
+              <span className={ui.label}>Type DELETE to confirm</span>
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus autoCapitalize="characters" autoComplete="off" className={ui.input} />
+            </label>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <button onClick={removeSelected} disabled={deletingAll && typed.trim().toUpperCase() !== "DELETE"} className={ui.btnDanger}>
+              <Trash2 className="h-4 w-4" /> Delete {selected.size}
+            </button>
+            <button onClick={() => { setConfirmDelete(false); setTyped(""); }} className={ui.btnGhost}>Cancel</button>
+          </div>
+        </Modal>
+      )}
 
       {dialog && (
         <GuestDialog
