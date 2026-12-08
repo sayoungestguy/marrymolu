@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -108,7 +109,7 @@ export function PhotoshootView({ pid, canEdit, locations }: { pid: string; canEd
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className={ui.h1}>Photoshoot route</h1>
+          <h1 className={`${ui.h1} flex items-center gap-1`}>Photoshoot route<HelpTip topic="photoshoot" /></h1>
           <p className={ui.muted}>{order.length} {order.length === 1 ? "stop" : "stops"}{order.length > 1 && canEdit ? " · drag or use Move up/down to reorder" : ""}</p>
         </div>
         <div className="flex flex-wrap gap-2">

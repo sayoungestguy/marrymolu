@@ -54,7 +54,11 @@ export const positionsSchema = z
 export const numberedTablesSchema = z.object({
   count: z.coerce.number().int().min(1, "At least 1 table").max(100, "Up to 100 tables"),
   capacity: z.coerce.number().int().min(1).max(50, "Capacity can be at most 50"),
+  start: z.coerce.number().int().min(1, "Start at 1 or more").max(999).default(1),
+  shape: z.enum(["round", "rect"]).default("round"),
 });
+
+export const bulkDeleteSchema = z.array(z.uuid()).min(1).max(1000);
 
 export const floorplanSchema = z.object({
   path: z.string().max(200),

@@ -23,10 +23,20 @@ export function pointToFraction(clientX: number, clientY: number, rect: { left: 
   return { x: round(clamp01((clientX - rect.left) / rect.width)), y: round(clamp01((clientY - rect.top) / rect.height)) };
 }
 
-/** "Table 1".."Table n" that don't exist yet (case-insensitive), in order. */
-export function missingNumberedTables(existing: string[], count: number): string[] {
+/** "Table {start}".."Table {start+count-1}", in order. */
+export const numberedTableNames = (count: number, start = 1) =>
+  Array.from({ length: Math.max(0, Math.min(count, MAX_NUMBERED_TABLES)) }, (_, i) => `Table ${start + i}`);
+
+/** The numbered table names in that range that don't exist yet (case-insensitive). */
+export function missingNumberedTables(existing: string[], count: number, start = 1): string[] {
   const have = new Set(existing.map((n) => n.trim().toLowerCase()));
-  return Array.from({ length: Math.min(count, MAX_NUMBERED_TABLES) }, (_, i) => `Table ${i + 1}`).filter((n) => !have.has(n.toLowerCase()));
+  return numberedTableNames(count, start).filter((n) => !have.has(n.toLowerCase()));
+}
+
+/** One past the highest "Table N" in use (1 if none). */
+export function nextTableNumber(existing: string[]): number {
+  const nums = existing.map((n) => n.trim().match(/^table\s*(\d+)$/i)).filter(Boolean).map((m) => Number(m![1]));
+  return nums.length ? Math.max(...nums) + 1 : 1;
 }
 
 /** Natural order so "Table 2" comes before "Table 10". */

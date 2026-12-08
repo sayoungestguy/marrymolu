@@ -56,3 +56,22 @@ describe("DTOs", () => {
     assertNoInternalIds(fp);
   });
 });
+
+describe("mass add tables", () => {
+  it("numbers from a start and skips existing", async () => {
+    const { missingNumberedTables, nextTableNumber, numberedTableNames } = await import("@/features/seating/floorplan");
+    expect(numberedTableNames(3, 25)).toEqual(["Table 25", "Table 26", "Table 27"]);
+    expect(missingNumberedTables(["Table 1", "table 3"], 4, 1)).toEqual(["Table 2", "Table 4"]);
+    expect(missingNumberedTables([], 2, 10)).toEqual(["Table 10", "Table 11"]);
+    expect(nextTableNumber(["Table 2", "VIP", "Table 10"])).toBe(11);
+    expect(nextTableNumber(["Head table"])).toBe(1);
+  });
+  it("validates bulk delete and numbered tables input", async () => {
+    const { bulkDeleteSchema, numberedTablesSchema } = await import("@/features/seating/schema");
+    expect(bulkDeleteSchema.safeParse([]).success).toBe(false);
+    expect(bulkDeleteSchema.safeParse(["not-a-uuid"]).success).toBe(false);
+    expect(bulkDeleteSchema.safeParse(Array.from({ length: 1001 }, () => "11111111-1111-4111-8111-111111111111")).success).toBe(false);
+    expect(numberedTablesSchema.parse({ count: "26", capacity: "10" })).toMatchObject({ count: 26, start: 1, shape: "round" });
+    expect(numberedTablesSchema.safeParse({ count: "0", capacity: "10" }).success).toBe(false);
+  });
+});

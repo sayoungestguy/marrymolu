@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpTip } from "@/components/shared/HelpTip";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { Modal } from "@/components/shared/Modal";
@@ -66,7 +67,7 @@ function ImportTasksDialog({ projectExternalId, onClose }: { projectExternalId: 
 
   return (
     <Modal title="Import tasks" onClose={onClose}>
-      <p className={`${ui.muted} mb-4 text-sm`}>Bring tasks over from Excel or Google Sheets. Start from the template so the columns line up.</p>
+      <p className={`${ui.muted} mb-4 text-sm`}><HelpTip topic="taskImport" className="float-right -mr-2 -mt-2" />Bring tasks over from Excel or Google Sheets. Start from the template so the columns line up.</p>
 
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" onClick={() => void downloadXlsx(templateRows(), "marrymolu-tasks-template.xlsx", TEMPLATE_WIDTHS)} className={ui.btnForest}>
