@@ -13,6 +13,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | CORE-06 | As an owner, I want to invite people as editor or viewer. | Invite link with role, expires in 14 days; accepting adds membership | P1 | Done |
 | CORE-07 | As an owner, I want to change or remove members' roles. | Only owners can; changes take effect immediately | P2 | Done |
 | CORE-08 | As a viewer, I want a read-only view, so that I can follow along without breaking anything. | Edit controls hidden; DB rejects writes | P1 | Done |
+| CORE-08 | As an editor, I want to add an optional church ceremony to the project. | Toggle in project settings; church name, address, start time; shown on the dashboard | P1 | Done |
 
 ## Dashboard
 | ID | Story | Acceptance criteria | Priority | Status |
@@ -46,6 +47,9 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | SEAT-07 | As an editor, I want to mark guests to sit together or apart. | Constraint saved and used by SEAT-06 | P2 | Done |
 | SEAT-08 | As a coordinator, I want to export the seating chart. | CSV + printable PDF | P2 | Done |
 | SEAT-09 | As an editor, I want to upload the venue floor plan and seat guests on it. | Upload image; pin tables by tapping; tap/drag guests onto pins; occupancy colours; printable | P2 | Done |
+| GUEST-01 | As an editor, I want a guest list page separate from seating. | Search; filter by event, side, RSVP; add/edit guests; counts for church and banquet | P1 | Done |
+| GUEST-02 | As an editor, I want to mark guests as coming to church, banquet or both. | Per-guest picker plus bulk set; Event column in import/export; church-only guests lose their seat | P1 | Done |
+| GUEST-03 | As a member, I want to download the guest list. | Excel/CSV sorted by name, same columns as the import template | P2 | Done |
 
 ## Volunteers
 | ID | Story | Acceptance criteria | Priority | Status |

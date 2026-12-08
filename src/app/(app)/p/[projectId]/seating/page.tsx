@@ -6,7 +6,7 @@ export default async function SeatingPage({ params }: { params: Promise<{ projec
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
   const [guests, tables, constraints, floorplan] = await Promise.all([
-    listGuests(ctx.id), listTables(ctx.id), listConstraints(ctx.id), getFloorplan(ctx.id),
+    listGuests(ctx.id, { banquetOnly: true }), listTables(ctx.id), listConstraints(ctx.id), getFloorplan(ctx.id),
   ]);
   return (
     <div className="lg:-mx-4 xl:-mx-12">

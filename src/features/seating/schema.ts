@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { RSVPS, SIDES } from "./types";
+import { EVENTS, RSVPS, SIDES } from "./types";
 
 const optional = (max: number) => z.string().trim().max(max).transform((v) => v || null);
 
@@ -10,6 +10,7 @@ export const guestSchema = z.object({
   groupLabel: optional(60),
   dietary: optional(100),
   rsvp: z.enum(RSVPS),
+  events: z.enum(EVENTS).default("banquet"),
   plusOneOf: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
 });
 
@@ -31,6 +32,7 @@ export const importGuestSchema = z
       groupLabel: nullable(60),
       dietary: nullable(100),
       rsvp: z.enum(RSVPS),
+      events: z.enum(EVENTS).default("banquet"),
       plusOneOf: nullable(100),
       table: nullable(40),
     }),
@@ -59,3 +61,5 @@ export const floorplanSchema = z.object({
   width: z.number().int().min(1).max(20000),
   height: z.number().int().min(1).max(20000),
 });
+
+export const bulkEventsSchema = z.object({ guestIds: z.array(z.uuid()).min(1).max(1000), events: z.enum(EVENTS) });

@@ -12,6 +12,7 @@ import { GUEST_WIDTHS, guestTemplateRows } from "../template";
 const MAX_BYTES = 2 * 1024 * 1024;
 const SIDE = { bride: "Bride", groom: "Groom", both: "Both" } as const;
 const RSVP = { attending: "Attending", pending: "Pending", declined: "Declined" } as const;
+const EVENT = { banquet: "Banquet", church: "Church", both: "Both" } as const;
 
 export function ImportGuestsButton({ projectExternalId, className }: { projectExternalId: string; className?: string }) {
   const [open, setOpen] = useState(false);
@@ -53,7 +54,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
       try {
         const payload = rows.map((r) => ({
           name: r.name, side: r.side, relationship: r.relationship, groupLabel: r.groupLabel,
-          dietary: r.dietary, rsvp: r.rsvp, plusOneOf: r.plusOneOf, table: r.table,
+          dietary: r.dietary, rsvp: r.rsvp, events: r.events, plusOneOf: r.plusOneOf, table: r.table,
         }));
         setResult(await importGuests(projectExternalId, payload, skipDup));
       } catch {
@@ -68,7 +69,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
   return (
     <Modal title="Import guests" onClose={onClose}>
       <p className={`${ui.muted} mb-4 text-sm`}>
-        Bring your guest list over from Excel or Google Sheets. Start from the template; a Table column seats guests straight away.
+        Bring your guest list over from Excel or Google Sheets. Start from the template; a Table column seats banquet guests straight away, and an Event column (Church, Banquet or Both) says who comes to what.
       </p>
       <div className="mb-4 flex flex-wrap gap-2">
         <button type="button" onClick={() => void downloadXlsx(guestTemplateRows(), "marrymolu-guests-template.xlsx", GUEST_WIDTHS)} className={ui.btnForest}>
@@ -107,9 +108,9 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
               )}
               {rows.length > 0 && (
                 <div className="max-h-64 overflow-auto rounded-lg border border-line">
-                  <table className="w-full min-w-[560px] text-left text-sm">
+                  <table className="w-full min-w-[620px] text-left text-sm">
                     <thead className="sticky top-0 bg-surface text-xs text-muted">
-                      <tr><th className="p-2">Name</th><th className="p-2">Side</th><th className="p-2">Group</th><th className="p-2">RSVP</th><th className="p-2">Table</th><th className="p-2">Plus-one of</th></tr>
+                      <tr><th className="p-2">Name</th><th className="p-2">Side</th><th className="p-2">Group</th><th className="p-2">RSVP</th><th className="p-2">Event</th><th className="p-2">Table</th><th className="p-2">Plus-one of</th></tr>
                     </thead>
                     <tbody className="divide-y divide-line">
                       {rows.slice(0, 100).map((r) => (
@@ -118,6 +119,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
                           <td className="p-2">{SIDE[r.side]}</td>
                           <td className="p-2">{r.groupLabel ?? r.relationship ?? ""}</td>
                           <td className="p-2">{RSVP[r.rsvp]}</td>
+                          <td className="p-2">{EVENT[r.events]}</td>
                           <td className="whitespace-nowrap p-2">{r.table ?? "—"}</td>
                           <td className="p-2">{r.plusOneOf ?? ""}</td>
                         </tr>

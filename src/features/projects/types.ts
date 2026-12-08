@@ -7,6 +7,7 @@ export type ProjectDTO = {
   weddingDate: string | null;
   venue: string | null;
   timeZone: string;
+  church: { name: string; address: string | null; time: string | null } | null; // null = no church ceremony
 };
 
 export type MemberDTO = {
@@ -38,6 +39,9 @@ export function toProjectDTO(r: Row): ProjectDTO {
     weddingDate: r.wedding_date ?? null,
     venue: r.venue ?? null,
     timeZone: r.time_zone ?? "Asia/Singapore",
+    church: r.has_church
+      ? { name: r.church_name ?? "Church", address: r.church_address ?? null, time: r.church_time ? String(r.church_time).slice(0, 5) : null }
+      : null,
   };
 }
 

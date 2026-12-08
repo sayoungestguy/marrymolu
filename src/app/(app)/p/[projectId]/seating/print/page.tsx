@@ -12,7 +12,7 @@ const byName = (a: GuestDTO, b: GuestDTO) => a.name.localeCompare(b.name);
 export default async function SeatingPrintPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
-  const [guests, tables, floorplan] = await Promise.all([listGuests(ctx.id), listTables(ctx.id), getFloorplan(ctx.id)]);
+  const [guests, tables, floorplan] = await Promise.all([listGuests(ctx.id, { banquetOnly: true }), listTables(ctx.id), getFloorplan(ctx.id)]);
   const invited = guests.filter((g) => g.rsvp !== "declined");
   const atTable = (id: string) => invited.filter((g) => g.tableExternalId === id).sort(byName);
   const unseated = invited.filter((g) => !g.tableExternalId || !tables.some((t) => t.externalId === g.tableExternalId)).sort(byName);

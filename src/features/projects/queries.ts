@@ -7,7 +7,7 @@ export async function listMyProjects(): Promise<(ProjectDTO & { role: Role })[]>
   const { supabase, profile } = await getCurrentUser();
   const { data } = await supabase
     .from("core_project_members")
-    .select("role, core_projects!inner(external_id, name, couple_names, wedding_date, venue, time_zone)")
+    .select("role, core_projects!inner(external_id, name, couple_names, wedding_date, venue, time_zone, has_church, church_name, church_address, church_time)")
     .eq("user_id", profile.id)
     .order("created_at", { ascending: false });
   return (data ?? []).map((r) => ({ ...toProjectDTO(r.core_projects as never), role: r.role as Role }));

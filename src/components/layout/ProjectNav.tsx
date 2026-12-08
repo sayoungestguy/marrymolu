@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Camera, CheckSquare, HandHeart, LayoutDashboard, LogOut, Settings, FolderHeart } from "lucide-react";
+import { Armchair, Camera, CheckSquare, HandHeart, LayoutDashboard, LogOut, Settings, FolderHeart, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "@/features/auth/actions";
@@ -8,6 +8,7 @@ import { signOut } from "@/features/auth/actions";
 const ITEMS: { href: string; label: string; icon: typeof Settings; short?: string }[] = [
   { href: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "tasks", label: "Tasks", icon: CheckSquare },
+  { href: "guests", label: "Guests", icon: Users },
   { href: "seating", label: "Seating", icon: Armchair },
   { href: "volunteers", label: "Volunteers", icon: HandHeart, short: "Helpers" },
   { href: "photoshoot", label: "Photoshoot", icon: Camera, short: "Photos" },
@@ -60,7 +61,7 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
           <Link
             key={href}
             href={`${base}/${href}`}
-            className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs ${active(href) ? "text-accent" : "text-muted"}`}
+            className={`flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${active(href) ? "text-accent" : "text-muted"}`}
           >
             <Icon className="h-5 w-5" />
             {short ?? label}
