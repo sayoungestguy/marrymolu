@@ -20,3 +20,21 @@ export const tableSchema = z.object({
 });
 
 export const pairsSchema = z.array(z.tuple([z.uuid(), z.uuid()])).max(2000);
+
+const nullable = (max: number) => z.string().trim().max(max).nullable();
+export const importGuestSchema = z
+  .array(
+    z.object({
+      name: z.string().trim().min(1).max(100),
+      side: z.enum(SIDES),
+      relationship: nullable(50),
+      groupLabel: nullable(60),
+      dietary: nullable(100),
+      rsvp: z.enum(RSVPS),
+      plusOneOf: nullable(100),
+      table: nullable(40),
+    }),
+  )
+  .min(1)
+  .max(1000);
+export type ImportGuestInput = z.infer<typeof importGuestSchema>[number];

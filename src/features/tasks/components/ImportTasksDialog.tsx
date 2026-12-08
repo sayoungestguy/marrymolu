@@ -6,35 +6,10 @@ import { Modal } from "@/components/shared/Modal";
 import { ui } from "@/lib/ui";
 import { importTasks, type ImportResult } from "../actions";
 import { mapRows, MAX_IMPORT_BYTES, type ImportError, type ImportRow } from "../import";
-import { TEMPLATE_COLUMNS, TEMPLATE_EXAMPLES, templateCsv } from "../template";
+import { TEMPLATE_WIDTHS, templateRows } from "../template";
+import { downloadCsv, downloadXlsx, readSpreadsheet } from "@/lib/spreadsheet";
 
 const STATUS_LABEL = { todo: "To do", in_progress: "In progress", done: "Done" } as const;
-
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement("a"), { href: url, download: name });
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function downloadXlsx() {
-  const { default: writeXlsxFile } = await import("write-excel-file/browser");
-  const header = TEMPLATE_COLUMNS.map((c) => ({ value: c as string, fontWeight: "bold" as const }));
-  const rows = TEMPLATE_EXAMPLES.map((r) => r.map((v) => ({ value: v })));
-  await writeXlsxFile([header, ...rows], { columns: [44, 14, 14, 24, 18, 36, 12].map((width) => ({ width })) }).toFile("marrymolu-tasks-template.xlsx");
-}
-
-async function readFile(file: File): Promise<unknown[][]> {
-  if (/\.csv$/i.test(file.name) || file.type === "text/csv") {
-    const Papa = (await import("papaparse")).default;
-    const res = Papa.parse<string[]>(await file.text(), { skipEmptyLines: "greedy" });
-    return res.data;
-  }
-  const { readSheet } = await import("read-excel-file/browser");
-  return (await readSheet(file)) as unknown[][];
-}
 
 export function ImportTasksButton({ projectExternalId }: { projectExternalId: string }) {
   const [open, setOpen] = useState(false);
@@ -68,7 +43,7 @@ function ImportTasksDialog({ projectExternalId, onClose }: { projectExternalId: 
       return;
     }
     try {
-      const out = mapRows(await readFile(file));
+      const out = mapRows(await readSpreadsheet(file));
       setRows(out.rows); setErrors(out.errors); setIgnored(out.unknownHeaders);
     } catch {
       setRows([]); setIgnored([]);
@@ -94,10 +69,10 @@ function ImportTasksDialog({ projectExternalId, onClose }: { projectExternalId: 
       <p className={`${ui.muted} mb-4 text-sm`}>Bring tasks over from Excel or Google Sheets. Start from the template so the columns line up.</p>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => void downloadXlsx()} className={ui.btnForest}>
+        <button type="button" onClick={() => void downloadXlsx(templateRows(), "marrymolu-tasks-template.xlsx", TEMPLATE_WIDTHS)} className={ui.btnForest}>
           <Download className="h-4 w-4" /> Excel template
         </button>
-        <button type="button" onClick={() => saveBlob(new Blob([templateCsv()], { type: "text/csv" }), "marrymolu-tasks-template.csv")} className={ui.btnGhost}>
+        <button type="button" onClick={() => downloadCsv(templateRows(), "marrymolu-tasks-template.csv")} className={ui.btnGhost}>
           <Download className="h-4 w-4" /> CSV template
         </button>
       </div>

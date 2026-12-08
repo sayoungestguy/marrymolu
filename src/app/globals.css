@@ -54,3 +54,10 @@ body {
 .arch {
   border-radius: 999px 999px 14px 14px;
 }
+
+/* Printable pages (e.g. seating plan): A4, white paper, no app chrome. */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #fff !important; color: #000; }
+  .print-avoid-break { break-inside: avoid; }
+}

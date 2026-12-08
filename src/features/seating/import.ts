@@ -1,0 +1,104 @@
+import { cellText as text, normaliseHeader } from "@/lib/spreadsheet";
+import type { Rsvp, Side } from "./types";
+
+export const MAX_GUEST_ROWS = 1000;
+
+export type GuestImportRow = {
+  line: number;
+  name: string;
+  side: Side;
+  relationship: string | null;
+  groupLabel: string | null;
+  dietary: string | null;
+  rsvp: Rsvp;
+  plusOneOf: string | null; // a guest's name
+  table: string | null; // a table's name
+};
+export type GuestImportError = { line: number; message: string };
+
+type Field = Exclude<keyof GuestImportRow, "line">;
+const ALIASES: Record<string, Field> = {
+  name: "name", guest: "name", "guest name": "name", "full name": "name",
+  side: "side", "bride or groom": "side",
+  relationship: "relationship", relation: "relationship", "family friend": "relationship", category: "relationship",
+  group: "groupLabel", "group label": "groupLabel", household: "groupLabel", family: "groupLabel",
+  dietary: "dietary", diet: "dietary", "dietary requirements": "dietary", allergies: "dietary",
+  rsvp: "rsvp", "rsvp status": "rsvp", attending: "rsvp", status: "rsvp",
+  "plus one of": "plusOneOf", "plus one": "plusOneOf", "partner of": "plusOneOf", "guest of": "plusOneOf",
+  table: "table", "table name": "table", "table no": "table", "table number": "table",
+};
+
+export function parseSide(v: unknown): Side | undefined {
+  const s = normaliseHeader(v);
+  if (!s || ["both", "mutual", "shared", "either"].includes(s)) return "both";
+  if (["bride", "b", "bride side"].includes(s)) return "bride";
+  if (["groom", "g", "groom side"].includes(s)) return "groom";
+  return undefined;
+}
+
+export function parseRsvp(v: unknown): Rsvp | undefined {
+  const s = normaliseHeader(v);
+  if (!s || ["pending", "maybe", "unknown", "tbc", "invited", "no reply"].includes(s)) return "pending";
+  if (["attending", "yes", "y", "accepted", "coming", "confirmed", "true"].includes(s)) return "attending";
+  if (["declined", "no", "n", "not attending", "not coming", "false"].includes(s)) return "declined";
+  return undefined;
+}
+
+/** A plain number like 3 becomes "Table 3"; anything else is kept as written. */
+export const normaliseTableName = (v: string) => (/^\d{1,3}$/.test(v) ? `Table ${Number(v)}` : v).slice(0, 40);
+
+export const nameKey = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
+
+export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; errors: GuestImportError[]; unknownHeaders: string[] } {
+  const errors: GuestImportError[] = [];
+  const headerIdx = table.findIndex((r) => r.some((c) => text(c) !== ""));
+  if (headerIdx < 0) return { rows: [], errors: [{ line: 1, message: "The file is empty." }], unknownHeaders: [] };
+  const cols = new Map<Field, number>();
+  const unknownHeaders: string[] = [];
+  table[headerIdx].forEach((h, i) => {
+    const f = ALIASES[normaliseHeader(h)];
+    if (f && !cols.has(f)) cols.set(f, i);
+    else if (text(h)) unknownHeaders.push(text(h));
+  });
+  if (!cols.has("name")) return { rows: [], errors: [{ line: headerIdx + 1, message: 'No "Name" column found. Use the template headers.' }], unknownHeaders };
+
+  const get = (r: unknown[], f: Field) => (cols.has(f) ? text(r[cols.get(f)!]) : "");
+  const rows: GuestImportRow[] = [];
+  const seen = new Map<string, number>();
+  for (let i = headerIdx + 1; i < table.length; i++) {
+    const r = table[i], line = i + 1;
+    if (!r || r.every((c) => text(c) === "")) continue;
+    if (rows.length + errors.length >= MAX_GUEST_ROWS) {
+      errors.push({ line, message: `Only the first ${MAX_GUEST_ROWS} rows can be imported at once.` });
+      break;
+    }
+    const name = get(r, "name").replace(/\s+/g, " ");
+    const side = parseSide(get(r, "side"));
+    const rsvp = parseRsvp(get(r, "rsvp"));
+    const plusOneOf = get(r, "plusOneOf");
+    const tableName = get(r, "table");
+    const dupOf = seen.get(nameKey(name));
+    const problems = [
+      !name && "missing name",
+      name.length > 100 && "name is longer than 100 characters",
+      name && dupOf !== undefined && `same name as row ${dupOf}`,
+      side === undefined && `unknown side "${get(r, "side")}" (use Bride, Groom or Both)`,
+      rsvp === undefined && `unknown RSVP "${get(r, "rsvp")}" (use Attending, Pending or Declined)`,
+      plusOneOf && nameKey(plusOneOf) === nameKey(name) && "can't be their own plus-one",
+      get(r, "relationship").length > 50 && "relationship is longer than 50 characters",
+      get(r, "groupLabel").length > 60 && "group is longer than 60 characters",
+      get(r, "dietary").length > 100 && "dietary is longer than 100 characters",
+    ].filter(Boolean) as string[];
+    if (problems.length) { errors.push({ line, message: problems.join("; ") }); continue; }
+    seen.set(nameKey(name), line);
+    rows.push({
+      line, name, side: side!, rsvp: rsvp!,
+      relationship: get(r, "relationship") || null,
+      groupLabel: get(r, "groupLabel") || null,
+      dietary: get(r, "dietary") || null,
+      plusOneOf: plusOneOf || null,
+      table: tableName ? normaliseTableName(tableName) : null,
+    });
+  }
+  return { rows, errors, unknownHeaders };
+}

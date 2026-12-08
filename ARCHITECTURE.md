@@ -98,8 +98,10 @@ Published tables: `todo_tasks`, `seating_assignments`, `volunteer_shifts`. Clien
 1. **Link (now):** `todo_tasks.sheet_row_ref` (e.g. `Timeline!A12`) becomes an "Open in Sheet" deep link.
 2. **Sync (later):** the sheet is shared with the service account email. `/api/sheets/sync` imports rows to tasks and pushes status/date back, using `sheets_links.column_map`. Each run is written to `sheets_sync_logs`.
 
-## Task import (Excel/CSV)
+## Spreadsheet import/export (tasks, guests)
 Files are parsed **in the browser** (`read-excel-file` for .xlsx, `papaparse` for .csv), and the template is generated there too (`write-excel-file`). Nothing is uploaded to Storage. `features/tasks/import.ts` maps headers (with aliases) and validates each row; only clean rows are sent as JSON to the `importTasks` server action. That action re-validates them with zod, creates missing tags, matches assignees by username/display name, bulk-inserts the tasks, and returns only counts and warnings.
+
+Shared helpers live in `src/lib/spreadsheet.ts`. Guest import (`features/seating/import.ts` + `importGuests`) works the same way: it also creates missing tables, seats guests within capacity and links plus-ones by name. The seating export uses the same columns as the guest template, so an exported file re-imports cleanly. The printable plan (`/p/[id]/seating/print`) relies on `@media print` CSS and the browser's "Save as PDF", so no PDF library is needed.
 
 ## Performance
 - Vercel functions run in `hnd1` Tokyo (`vercel.json`), next to the Supabase database (Japan), so each query is a few ms instead of a trans-Pacific hop.

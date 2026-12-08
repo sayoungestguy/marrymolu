@@ -20,7 +20,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | DASH-01 | As a member, I want a countdown to the wedding day. | Days/hours/minutes from `wedding_date`; "Today!" state | P1 | Done |
 | DASH-02 | As a member, I want to see remaining, overdue and this-month tasks. | Counts + progress bar; tapping opens filtered task list | P1 | Done |
 | DASH-03 | As a member, I want to see my next 5 upcoming tasks. | Sorted by due date, excludes done | P2 | Done |
-| DASH-04 | As a planner, I want seating and volunteer summaries. | % guests seated; shifts without volunteers | P3 | Backlog |
+| DASH-04 | As a planner, I want seating and volunteer summaries. | % guests seated; shifts without volunteers | P3 | Done |
 
 ## To-do
 | ID | Story | Acceptance criteria | Priority | Status |
@@ -38,13 +38,13 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | ID | Story | Acceptance criteria | Priority | Status |
 |---|---|---|---|---|
 | SEAT-01 | As an editor, I want to add, edit and delete guests. | Name, side, relationship, group, dietary, RSVP, plus-one | P1 | Done |
-| SEAT-02 | As an editor, I want to import guests from CSV. | Template provided; preview before import | P2 | Backlog |
+| SEAT-02 | As an editor, I want to import guests from CSV. | Template provided; preview before import | P2 | Done |
 | SEAT-03 | As a member, I want to filter guests by relationship, side, group and RSVP. | Filters + search combine | P1 | Done |
 | SEAT-04 | As an editor, I want to create tables with a capacity. | Name, capacity, shape | P1 | Done |
 | SEAT-05 | As an editor, I want to drag and drop guests onto tables. | Works with mouse and touch; tap-to-seat on phone; capacity warning | P1 | Done |
 | SEAT-06 | As an editor, I want seating recommendations. | Groups kept together, "apart" respected, plus-ones together; preview then apply | P2 | Done |
 | SEAT-07 | As an editor, I want to mark guests to sit together or apart. | Constraint saved and used by SEAT-06 | P2 | Done |
-| SEAT-08 | As a coordinator, I want to export the seating chart. | CSV + printable PDF | P2 | Backlog |
+| SEAT-08 | As a coordinator, I want to export the seating chart. | CSV + printable PDF | P2 | Done |
 
 ## Volunteers
 | ID | Story | Acceptance criteria | Priority | Status |

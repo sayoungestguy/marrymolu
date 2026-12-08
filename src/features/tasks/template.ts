@@ -1,3 +1,5 @@
+import { toCsv } from "@/lib/spreadsheet";
+
 /** Columns of the task import template, shared by the .xlsx and .csv downloads. */
 export const TEMPLATE_COLUMNS = ["Title", "Due date", "Status", "Tags", "Assignee", "Notes", "Sheet row"] as const;
 
@@ -6,8 +8,9 @@ export const TEMPLATE_EXAMPLES: string[][] = [
   ["Send save-the-dates", "2027-02-01", "In progress", "Guests", "", "", "A12"],
 ];
 
-const csvCell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+export const templateRows = () => [[...TEMPLATE_COLUMNS] as string[], ...TEMPLATE_EXAMPLES];
+export const TEMPLATE_WIDTHS = [44, 14, 14, 24, 18, 36, 12];
 
 export function templateCsv(): string {
-  return [TEMPLATE_COLUMNS as readonly string[], ...TEMPLATE_EXAMPLES].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  return toCsv(templateRows());
 }

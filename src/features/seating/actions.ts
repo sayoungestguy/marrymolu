@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { guestSchema, pairsSchema, tableSchema } from "./schema";
+import { guestSchema, importGuestSchema, pairsSchema, tableSchema, type ImportGuestInput } from "./schema";
+import { nameKey } from "./import";
 import type { ConstraintType } from "./types";
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser, getProjectContext } from "@/features/projects/context";
@@ -183,4 +184,93 @@ export async function deleteConstraint(pid: string, constraintId: string) {
   if (!isUuid(constraintId)) return;
   await supabase.from("seating_guest_constraints").delete().eq("project_id", ctx.id).eq("external_id", constraintId);
   refresh(pid);
+}
+
+export type GuestImportResult = { error?: string; imported?: number; skipped?: number; seated?: number; tablesCreated?: number; warnings?: string[] };
+
+/** Bulk-import guests from a parsed spreadsheet: creates missing tables, seats guests, links plus-ones by name. */
+export async function importGuests(pid: string, input: ImportGuestInput[], skipDuplicates: boolean): Promise<GuestImportResult> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = importGuestSchema.safeParse(input);
+  if (!parsed.success) return { error: "Some rows are invalid. Re-check the file and try again." };
+  const warnings: string[] = [];
+
+  const [{ data: existingGuests }, { data: existingTables }, { data: seatedRows }] = await Promise.all([
+    supabase.from("seating_guests").select("id, name").eq("project_id", ctx.id),
+    supabase.from("seating_tables").select("id, name, capacity").eq("project_id", ctx.id),
+    supabase.from("seating_assignments").select("table_id").eq("project_id", ctx.id),
+  ]);
+  const guestIdByName = new Map((existingGuests ?? []).map((g) => [nameKey(g.name), g.id as number]));
+  const fresh = parsed.data.filter((r) => !(skipDuplicates && guestIdByName.has(nameKey(r.name))));
+  const skipped = parsed.data.length - fresh.length;
+  if (!fresh.length) return { imported: 0, skipped, seated: 0, tablesCreated: 0, warnings };
+
+  // Tables: reuse by name, create the rest (capacity 10).
+  const tableByName = new Map((existingTables ?? []).map((t) => [nameKey(t.name), { id: t.id as number, capacity: t.capacity as number }]));
+  const used = new Map<number, number>();
+  (seatedRows ?? []).forEach((a) => used.set(a.table_id, (used.get(a.table_id) ?? 0) + 1));
+  const missingTables = [...new Map(fresh.filter((r) => r.table && !tableByName.has(nameKey(r.table))).map((r) => [nameKey(r.table!), r.table!])).values()];
+  let createdTableIds: number[] = [];
+  if (missingTables.length) {
+    const { data, error } = await supabase
+      .from("seating_tables")
+      .insert(missingTables.map((name) => ({ project_id: ctx.id, name, capacity: 10 })))
+      .select("id, name, capacity");
+    if (error || !data) return { error: "Could not create the tables from the file." };
+    createdTableIds = data.map((t) => t.id);
+    data.forEach((t) => tableByName.set(nameKey(t.name), { id: t.id, capacity: t.capacity }));
+  }
+
+  const rollback = async (guestIds: number[]) => {
+    if (guestIds.length) await supabase.from("seating_guests").delete().in("id", guestIds);
+    if (createdTableIds.length) await supabase.from("seating_tables").delete().in("id", createdTableIds);
+  };
+
+  const { data: inserted, error } = await supabase
+    .from("seating_guests")
+    .insert(fresh.map((r) => ({
+      project_id: ctx.id, name: r.name, side: r.side, relationship: r.relationship, group_label: r.groupLabel,
+      dietary: r.dietary, rsvp_status: r.rsvp,
+    })))
+    .select("id, name");
+  if (error || !inserted || inserted.length !== fresh.length) {
+    await rollback((inserted ?? []).map((g) => g.id));
+    return { error: "Could not import the guests." };
+  }
+  const newIds = inserted.map((g) => g.id as number);
+  // Rows come back in insert order; map by position so duplicate names (when not skipping) stay distinct.
+  fresh.forEach((r, i) => guestIdByName.set(nameKey(r.name), newIds[i]));
+
+  // Seat guests where their table has room.
+  const full = new Set<string>();
+  const assignments: { project_id: number; guest_id: number; table_id: number }[] = [];
+  fresh.forEach((r, i) => {
+    if (!r.table || r.rsvp === "declined") return;
+    const t = tableByName.get(nameKey(r.table))!;
+    const n = used.get(t.id) ?? 0;
+    if (n >= t.capacity) { full.add(r.table); return; }
+    used.set(t.id, n + 1);
+    assignments.push({ project_id: ctx.id, guest_id: newIds[i], table_id: t.id });
+  });
+  if (assignments.length) {
+    const { error: seatError } = await supabase.from("seating_assignments").insert(assignments);
+    if (seatError) { await rollback(newIds); return { error: "Could not seat the imported guests, so nothing was imported." }; }
+  }
+  if (full.size) warnings.push(`Full, so some guests were left unseated: ${[...full].join(", ")}.`);
+
+  // Plus-ones by name (in the file or already in the list).
+  const unmatched = new Set<string>();
+  const links = fresh.flatMap((r, i) => {
+    if (!r.plusOneOf) return [];
+    const partner = guestIdByName.get(nameKey(r.plusOneOf));
+    if (!partner || partner === newIds[i]) { unmatched.add(r.plusOneOf); return []; }
+    return [{ id: newIds[i], partner }];
+  });
+  for (let i = 0; i < links.length; i += 20) {
+    await Promise.all(links.slice(i, i + 20).map((l) => supabase.from("seating_guests").update({ plus_one_of: l.partner }).eq("id", l.id)));
+  }
+  if (unmatched.size) warnings.push(`No guest named ${[...unmatched].map((n) => `"${n}"`).join(", ")}, so those plus-ones weren't linked.`);
+
+  refresh(pid);
+  return { imported: newIds.length, skipped, seated: assignments.length, tablesCreated: createdTableIds.length, warnings };
 }

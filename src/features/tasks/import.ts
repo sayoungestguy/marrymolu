@@ -1,5 +1,8 @@
 import { normaliseRowRef } from "@/features/sheets/link";
+import { cellText as text, normaliseHeader } from "@/lib/spreadsheet";
 import type { TaskStatus } from "./types";
+
+export { normaliseHeader };
 
 export const MAX_IMPORT_ROWS = 500;
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
@@ -27,8 +30,6 @@ const ALIASES: Record<string, Field> = {
   "sheet row": "sheetRowRef", row: "sheetRowRef", "sheet ref": "sheetRowRef",
 };
 
-export const normaliseHeader = (h: unknown) =>
-  String(h ?? "").trim().toLowerCase().replace(/[_\-]+/g, " ").replace(/\s+/g, " ").replace(/[*:]$/, "").trim();
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const iso = (y: number, m: number, d: number) => {
@@ -63,7 +64,6 @@ export function parseStatus(v: unknown): TaskStatus | undefined {
   return undefined;
 }
 
-const text = (v: unknown) => (v === null || v === undefined ? "" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim());
 
 /** Map a sheet (first row = headers) into import rows plus per-row errors. */
 export function mapRows(table: unknown[][]): { rows: ImportRow[]; errors: ImportError[]; unknownHeaders: string[] } {

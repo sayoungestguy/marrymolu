@@ -9,8 +9,8 @@ export default async function ProjectLayout({ children, params }: { children: Re
   return (
     <div className="flex min-h-dvh">
       <ProjectNav projectExternalId={ctx.project.externalId} projectName={ctx.project.name} viewOnly={!ctx.canEdit} />
-      <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 md:p-8">
-        <div className="-mt-1 mb-4 flex items-center justify-between md:hidden">
+      <main className="mx-auto w-full max-w-5xl flex-1 p-4 pb-24 md:p-8 print:max-w-none print:p-0">
+        <div className="-mt-1 mb-4 flex items-center justify-between md:hidden print:hidden">
           <Link href="/projects" className="font-display text-2xl font-medium italic text-primary dark:text-foreground" aria-label="All projects">
             MarryMoLu
           </Link>

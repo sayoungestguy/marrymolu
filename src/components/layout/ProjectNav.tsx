@@ -22,7 +22,7 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
   return (
     <>
       {/* Tablet / desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col border-r border-line bg-surface p-3 md:flex xl:w-60">
+      <aside className="sticky top-0 hidden print:!hidden h-dvh w-20 shrink-0 flex-col border-r border-line bg-surface p-3 md:flex xl:w-60">
         <Link href="/projects" className="mb-6 px-2 text-3xl font-display font-medium italic text-primary dark:text-foreground">
           <span className="xl:hidden">M</span>
           <span className="hidden xl:inline">MarryMoLu</span>
@@ -55,7 +55,7 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
       </aside>
 
       {/* Phone bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex print:hidden border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         {ITEMS.filter((i) => i.href !== "settings").map(({ href, label, short, icon: Icon }) => (
           <Link
             key={href}
