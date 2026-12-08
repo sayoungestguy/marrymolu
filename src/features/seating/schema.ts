@@ -38,3 +38,24 @@ export const importGuestSchema = z
   .min(1)
   .max(1000);
 export type ImportGuestInput = z.infer<typeof importGuestSchema>[number];
+
+export const positionsSchema = z
+  .array(
+    z.union([
+      z.object({ tableId: z.uuid(), x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
+      z.object({ tableId: z.uuid(), clear: z.literal(true) }),
+    ]),
+  )
+  .min(1)
+  .max(200);
+
+export const numberedTablesSchema = z.object({
+  count: z.coerce.number().int().min(1, "At least 1 table").max(100, "Up to 100 tables"),
+  capacity: z.coerce.number().int().min(1).max(50, "Capacity can be at most 50"),
+});
+
+export const floorplanSchema = z.object({
+  path: z.string().max(200),
+  width: z.number().int().min(1).max(20000),
+  height: z.number().int().min(1).max(20000),
+});

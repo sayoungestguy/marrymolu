@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { guestSchema, importGuestSchema, pairsSchema, tableSchema, type ImportGuestInput } from "./schema";
+import { FLOORPLAN_BUCKET, isValidFloorplanPath, missingNumberedTables } from "./floorplan";
+import { floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
 import { nameKey } from "./import";
 import type { ConstraintType } from "./types";
 import type { ActionState } from "@/lib/action-state";
@@ -273,4 +274,74 @@ export async function importGuests(pid: string, input: ImportGuestInput[], skipD
 
   refresh(pid);
   return { imported: newIds.length, skipped, seated: assignments.length, tablesCreated: createdTableIds.length, warnings };
+}
+
+/** Save an uploaded floor plan (file already in storage); replaces and deletes any previous plan. */
+export async function recordFloorplan(pid: string, input: { path: string; width: number; height: number }): Promise<{ error?: string }> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = floorplanSchema.safeParse(input);
+  if (!parsed.success || !isValidFloorplanPath(parsed.data.path, pid)) return { error: "Invalid floor plan." };
+  const { path, width, height } = parsed.data;
+  const { data: old } = await supabase.from("seating_floorplans").select("storage_path").eq("project_id", ctx.id).maybeSingle();
+  const { error } = await supabase
+    .from("seating_floorplans")
+    .upsert({ project_id: ctx.id, storage_path: path, width, height }, { onConflict: "project_id" });
+  if (error) {
+    await supabase.storage.from(FLOORPLAN_BUCKET).remove([path]);
+    return { error: "Could not save the floor plan." };
+  }
+  if (old?.storage_path && old.storage_path !== path) await supabase.storage.from(FLOORPLAN_BUCKET).remove([old.storage_path]);
+  refresh(pid);
+  return {};
+}
+
+/** Remove the plan and clear every table pin. */
+export async function deleteFloorplan(pid: string): Promise<{ error?: string }> {
+  const { ctx, supabase } = await editable(pid);
+  const { data: old } = await supabase.from("seating_floorplans").select("storage_path").eq("project_id", ctx.id).maybeSingle();
+  if (!old) return {};
+  const { error } = await supabase.from("seating_floorplans").delete().eq("project_id", ctx.id);
+  if (error) return { error: "Could not remove the floor plan." };
+  await supabase.storage.from(FLOORPLAN_BUCKET).remove([old.storage_path]);
+  await supabase.from("seating_tables").update({ is_placed: false, pos_x: 0, pos_y: 0 }).eq("project_id", ctx.id);
+  refresh(pid);
+  return {};
+}
+
+/** Place (or clear) table pins on the plan. */
+export async function setTablePositions(
+  pid: string,
+  input: ({ tableId: string; x: number; y: number } | { tableId: string; clear: true })[],
+): Promise<{ error?: string }> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = positionsSchema.safeParse(input);
+  if (!parsed.success) return { error: "Invalid table position." };
+  const results = await Promise.all(
+    parsed.data.map((p) =>
+      supabase
+        .from("seating_tables")
+        .update("clear" in p ? { is_placed: false, pos_x: 0, pos_y: 0 } : { is_placed: true, pos_x: p.x, pos_y: p.y })
+        .eq("project_id", ctx.id)
+        .eq("external_id", p.tableId),
+    ),
+  );
+  if (results.some((r) => r.error)) return { error: "Could not save the table position." };
+  refresh(pid);
+  return {};
+}
+
+/** Create "Table 1".."Table n" that don't exist yet. */
+export async function createNumberedTables(pid: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = numberedTablesSchema.safeParse({ count: form.get("count"), capacity: form.get("capacity") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { data: existing } = await supabase.from("seating_tables").select("name").eq("project_id", ctx.id);
+  const names = missingNumberedTables((existing ?? []).map((t) => t.name), parsed.data.count);
+  if (!names.length) return { message: "Those tables already exist." };
+  const { error } = await supabase
+    .from("seating_tables")
+    .insert(names.map((name) => ({ project_id: ctx.id, name, capacity: parsed.data.capacity })));
+  if (error) return { error: "Could not create the tables." };
+  refresh(pid);
+  return { message: `Added ${names.length} table${names.length === 1 ? "" : "s"}.` };
 }

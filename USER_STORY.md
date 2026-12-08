@@ -45,6 +45,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | SEAT-06 | As an editor, I want seating recommendations. | Groups kept together, "apart" respected, plus-ones together; preview then apply | P2 | Done |
 | SEAT-07 | As an editor, I want to mark guests to sit together or apart. | Constraint saved and used by SEAT-06 | P2 | Done |
 | SEAT-08 | As a coordinator, I want to export the seating chart. | CSV + printable PDF | P2 | Done |
+| SEAT-09 | As an editor, I want to upload the venue floor plan and seat guests on it. | Upload image; pin tables by tapping; tap/drag guests onto pins; occupancy colours; printable | P2 | Done |
 
 ## Volunteers
 | ID | Story | Acceptance criteria | Priority | Status |

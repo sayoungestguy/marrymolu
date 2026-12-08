@@ -103,6 +103,9 @@ Files are parsed **in the browser** (`read-excel-file` for .xlsx, `papaparse` fo
 
 Shared helpers live in `src/lib/spreadsheet.ts`. Guest import (`features/seating/import.ts` + `importGuests`) works the same way: it also creates missing tables, seats guests within capacity and links plus-ones by name. The seating export uses the same columns as the guest template, so an exported file re-imports cleanly. The printable plan (`/p/[id]/seating/print`) relies on `@media print` CSS and the browser's "Save as PDF", so no PDF library is needed.
 
+## Floor plan (seating)
+`seating_floorplans` holds one plan image per project (`storage_path`, pixel `width`/`height`). The image lives in the private `seating` bucket at `<project external_id>/floorplan/<uuid>.<ext>`, with the same member-read / editor-write storage policies as `photoshoot`. Table pins use `seating_tables.pos_x/pos_y` as **fractions (0–1)** of the image plus `is_placed`, so they line up at any screen size or zoom. The upload is compressed in the browser (max 2400 px) and recorded via `recordFloorplan`, which validates the path and deletes the previous file.
+
 ## Performance
 - Vercel functions run in `hnd1` Tokyo (`vercel.json`), next to the Supabase database (Japan), so each query is a few ms instead of a trans-Pacific hop.
 - Auth uses `supabase.auth.getClaims()` (local JWT check with asymmetric signing keys), not `getUser()`, so requests don't call the Auth server.
