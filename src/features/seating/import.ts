@@ -1,5 +1,5 @@
 import { cellText as text, normaliseHeader } from "@/lib/spreadsheet";
-import type { Rsvp, Side } from "./types";
+import type { GuestEvents, Rsvp, Side } from "./types";
 
 export const MAX_GUEST_ROWS = 1000;
 
@@ -11,6 +11,7 @@ export type GuestImportRow = {
   groupLabel: string | null;
   dietary: string | null;
   rsvp: Rsvp;
+  events: GuestEvents;
   plusOneOf: string | null; // a guest's name
   table: string | null; // a table's name
 };
@@ -24,6 +25,7 @@ const ALIASES: Record<string, Field> = {
   group: "groupLabel", "group label": "groupLabel", household: "groupLabel", family: "groupLabel",
   dietary: "dietary", diet: "dietary", "dietary requirements": "dietary", allergies: "dietary",
   rsvp: "rsvp", "rsvp status": "rsvp", attending: "rsvp", status: "rsvp",
+  event: "events", events: "events", "invited to": "events", ceremony: "events", "church banquet": "events", "church or banquet": "events",
   "plus one of": "plusOneOf", "plus one": "plusOneOf", "partner of": "plusOneOf", "guest of": "plusOneOf",
   table: "table", "table name": "table", "table no": "table", "table number": "table",
 };
@@ -41,6 +43,14 @@ export function parseRsvp(v: unknown): Rsvp | undefined {
   if (!s || ["pending", "maybe", "unknown", "tbc", "invited", "no reply"].includes(s)) return "pending";
   if (["attending", "yes", "y", "accepted", "coming", "confirmed", "true"].includes(s)) return "attending";
   if (["declined", "no", "n", "not attending", "not coming", "false"].includes(s)) return "declined";
+  return undefined;
+}
+
+export function parseEvents(v: unknown): GuestEvents | undefined {
+  const s = normaliseHeader(v).replace(/\s*(&|\+|and|,)\s*/g, " & ");
+  if (!s || ["banquet", "dinner", "reception", "lunch"].includes(s)) return "banquet";
+  if (["church", "ceremony", "church only", "service", "solemnisation", "mass"].includes(s)) return "church";
+  if (["both", "all", "church banquet", "church & banquet", "banquet & church", "church & dinner", "ceremony & reception"].includes(s)) return "both";
   return undefined;
 }
 
@@ -75,6 +85,7 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
     const name = get(r, "name").replace(/\s+/g, " ");
     const side = parseSide(get(r, "side"));
     const rsvp = parseRsvp(get(r, "rsvp"));
+    const events = parseEvents(get(r, "events"));
     const plusOneOf = get(r, "plusOneOf");
     const tableName = get(r, "table");
     const dupOf = seen.get(nameKey(name));
@@ -83,6 +94,7 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
       name.length > 100 && "name is longer than 100 characters",
       name && dupOf !== undefined && `same name as row ${dupOf}`,
       side === undefined && `unknown side "${get(r, "side")}" (use Bride, Groom or Both)`,
+      events === undefined && `unknown event "${get(r, "events")}" (use Church, Banquet or Both)`,
       rsvp === undefined && `unknown RSVP "${get(r, "rsvp")}" (use Attending, Pending or Declined)`,
       plusOneOf && nameKey(plusOneOf) === nameKey(name) && "can't be their own plus-one",
       get(r, "relationship").length > 50 && "relationship is longer than 50 characters",
@@ -92,7 +104,7 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
     if (problems.length) { errors.push({ line, message: problems.join("; ") }); continue; }
     seen.set(nameKey(name), line);
     rows.push({
-      line, name, side: side!, rsvp: rsvp!,
+      line, name, side: side!, rsvp: rsvp!, events: events!,
       relationship: get(r, "relationship") || null,
       groupLabel: get(r, "groupLabel") || null,
       dietary: get(r, "dietary") || null,

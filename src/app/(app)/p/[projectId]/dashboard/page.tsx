@@ -13,7 +13,7 @@ import { ui } from "@/lib/ui";
 export default async function DashboardPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
-  const [tasks, guests, shifts] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id), listShifts(ctx.id)]);
+  const [tasks, guests, shifts] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id, { banquetOnly: true }), listShifts(ctx.id)]);
   const dutiesFilled = shifts.filter((s) => s.member).length;
   const invited = guests.filter((g) => g.rsvp !== "declined");
   const seated = invited.filter((g) => g.tableExternalId).length;
@@ -36,6 +36,11 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
       <header>
         <h1 className={ui.h1}>{project.name}</h1>
         <p className={ui.muted}>{[project.coupleNames, project.venue, formatDate(project.weddingDate)].filter(Boolean).join(" · ")}</p>
+        {project.church && (
+          <p className={`${ui.muted} text-sm`}>
+            Church: {[project.church.name, project.church.time, project.church.address].filter(Boolean).join(" · ")}
+          </p>
+        )}
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(280px,340px)_1fr]">

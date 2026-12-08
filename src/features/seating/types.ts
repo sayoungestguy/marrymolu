@@ -3,6 +3,11 @@ export const RSVPS = ["attending", "pending", "declined"] as const;
 export type Side = (typeof SIDES)[number];
 export type Rsvp = (typeof RSVPS)[number];
 export type ConstraintType = "together" | "apart";
+export const EVENTS = ["banquet", "church", "both"] as const;
+export type GuestEvents = (typeof EVENTS)[number];
+export const EVENT_LABEL: Record<GuestEvents, string> = { banquet: "Banquet", church: "Church", both: "Both" };
+export const eventsFrom = (church: boolean, banquet: boolean): GuestEvents => (church && banquet ? "both" : church ? "church" : "banquet");
+export const eventFlags = (e: GuestEvents) => ({ attends_church: e !== "banquet", attends_banquet: e !== "church" });
 
 export type GuestDTO = {
   externalId: string;
@@ -10,6 +15,7 @@ export type GuestDTO = {
   side: Side;
   relationship: string | null;
   groupLabel: string | null;
+  events: GuestEvents; // which events the guest is invited to; only banquet guests are seated
   dietary: string | null;
   rsvp: Rsvp;
   plusOneOf: string | null; // external id of the guest they accompany
@@ -34,6 +40,7 @@ export function toGuestDTO(r: Row): GuestDTO {
     side: r.side,
     relationship: r.relationship ?? null,
     groupLabel: r.group_label ?? null,
+    events: eventsFrom(Boolean(r.attends_church), r.attends_banquet !== false),
     dietary: r.dietary ?? null,
     rsvp: r.rsvp_status,
     plusOneOf: one(r.plus_one)?.external_id ?? null,

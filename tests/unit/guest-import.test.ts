@@ -57,13 +57,13 @@ describe("mapGuestRows", () => {
 describe("seatingExportRows", () => {
   const tables: TableDTO[] = [{ externalId: "t1", name: "Table 1", capacity: 10, shape: "round" }];
   const g = (o: Partial<GuestDTO>): GuestDTO => ({
-    externalId: o.name!, name: "", side: "both", relationship: null, groupLabel: null, dietary: null, rsvp: "attending", plusOneOf: null, tableExternalId: null, ...o,
+    externalId: o.name!, name: "", side: "both", relationship: null, groupLabel: null, events: "banquet", dietary: null, rsvp: "attending", plusOneOf: null, tableExternalId: null, ...o,
   });
   const guests = [g({ name: "Zed" }), g({ name: "Amy", tableExternalId: "t1", plusOneOf: "Zed", side: "bride" })];
   it("sorts seated first and re-imports cleanly", () => {
     const rows = seatingExportRows(guests, tables);
     expect(rows[0]).toEqual([...GUEST_COLUMNS]);
-    expect(rows[1]).toEqual(["Amy", "Bride", "", "", "", "Attending", "Zed", "Table 1"]);
+    expect(rows[1]).toEqual(["Amy", "Bride", "", "", "", "Attending", "Banquet", "Zed", "Table 1"]);
     const back = mapGuestRows(rows);
     expect(back.errors).toEqual([]);
     expect(back.rows.map((r) => [r.name, r.table, r.plusOneOf])).toEqual([["Amy", "Table 1", "Zed"], ["Zed", null, null]]);

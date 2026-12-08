@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { Church } from "lucide-react";
+import { useActionState, useState } from "react";
 import type { ProjectDTO } from "../types";
 import type { ActionState } from "@/lib/action-state";
 import { FormMessage } from "@/features/auth/components/FormMessage";
@@ -11,6 +12,7 @@ type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 
 export function ProjectForm({ action, project, submitLabel }: { action: Action; project?: ProjectDTO; submitLabel: string }) {
   const [state, formAction, pending] = useActionState(action, undefined);
+  const [hasChurch, setHasChurch] = useState(Boolean(project?.church));
   return (
     <form action={formAction} className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2"><FormMessage state={state} /></div>
@@ -27,8 +29,8 @@ export function ProjectForm({ action, project, submitLabel }: { action: Action; 
         <input id="weddingDate" name="weddingDate" type="date" defaultValue={project?.weddingDate ?? ""} className={ui.input} />
       </div>
       <div>
-        <label className={ui.label} htmlFor="venue">Venue</label>
-        <input id="venue" name="venue" defaultValue={project?.venue ?? ""} className={ui.input} />
+        <label className={ui.label} htmlFor="venue">Banquet venue</label>
+        <input id="venue" name="venue" defaultValue={project?.venue ?? ""} placeholder="e.g. Sky Ballroom, Marina Hotel" className={ui.input} />
       </div>
       <div>
         <label className={ui.label} htmlFor="timeZone">Time zone</label>
@@ -38,6 +40,32 @@ export function ProjectForm({ action, project, submitLabel }: { action: Action; 
           ))}
         </select>
       </div>
+      <fieldset className="rounded-xl border border-line p-4 sm:col-span-2">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" name="hasChurch" checked={hasChurch} onChange={(e) => setHasChurch(e.target.checked)} className="h-5 w-5 shrink-0 accent-primary" />
+          <Church className="h-5 w-5 shrink-0 text-primary dark:text-foreground" />
+          <span>
+            <span className="font-bold">Church ceremony</span>
+            <span className="block text-sm text-muted">Add a church service before the banquet. Guests can then be invited to the church, the banquet or both.</span>
+          </span>
+        </label>
+        {hasChurch && (
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={ui.label} htmlFor="churchName">Church</label>
+              <input id="churchName" name="churchName" required defaultValue={project?.church?.name ?? ""} placeholder="e.g. St Andrew's Cathedral" className={ui.input} />
+            </div>
+            <div>
+              <label className={ui.label} htmlFor="churchAddress">Address</label>
+              <input id="churchAddress" name="churchAddress" defaultValue={project?.church?.address ?? ""} className={ui.input} />
+            </div>
+            <div>
+              <label className={ui.label} htmlFor="churchTime">Service starts</label>
+              <input id="churchTime" name="churchTime" type="time" defaultValue={project?.church?.time ?? ""} className={ui.input} />
+            </div>
+          </div>
+        )}
+      </fieldset>
       <div className="sm:col-span-2">
         <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : submitLabel}</button>
       </div>

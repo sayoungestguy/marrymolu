@@ -3,16 +3,18 @@ import { FLOORPLAN_BUCKET } from "./floorplan";
 import { toConstraintDTO, toFloorplanDTO, toGuestDTO, toTableDTO } from "./types";
 import { createClient } from "@/lib/supabase/server";
 
-export async function listGuests(projectId: number) {
+/** All guests, or only those invited to the banquet (the ones Seating works with). */
+export async function listGuests(projectId: number, { banquetOnly = false }: { banquetOnly?: boolean } = {}) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("seating_guests")
     .select(
-      "external_id, name, side, relationship, group_label, dietary, rsvp_status, plus_one:seating_guests!plus_one_of(external_id), seating_assignments(seating_tables(external_id))",
+      "external_id, name, side, relationship, group_label, dietary, rsvp_status, attends_church, attends_banquet, plus_one:seating_guests!plus_one_of(external_id), seating_assignments(seating_tables(external_id))",
     )
     .eq("project_id", projectId)
     .order("name");
-  return (data ?? []).map(toGuestDTO);
+  const guests = (data ?? []).map(toGuestDTO);
+  return banquetOnly ? guests.filter((g) => g.events !== "church") : guests;
 }
 
 export async function listTables(projectId: number) {

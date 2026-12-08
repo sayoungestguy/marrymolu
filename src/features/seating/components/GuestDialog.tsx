@@ -3,16 +3,16 @@
 import { Trash2, X } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { addConstraint, createGuest, deleteConstraint, deleteGuest, updateGuest } from "../actions";
-import { RSVPS, SIDES, type ConstraintDTO, type ConstraintType, type GuestDTO } from "../types";
+import { EVENT_LABEL, EVENTS, RSVPS, SIDES, type ConstraintDTO, type ConstraintType, type GuestDTO } from "../types";
 import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
 
 export function GuestDialog({
-  projectExternalId, guest, guests, constraints, relationships, onClose,
+  projectExternalId, guest, guests, constraints, relationships, onClose, hasChurch = false, defaultEvents = "banquet",
 }: {
   projectExternalId: string; guest?: GuestDTO; guests: GuestDTO[]; constraints: ConstraintDTO[];
-  relationships: string[]; onClose: () => void;
+  relationships: string[]; onClose: () => void; hasChurch?: boolean; defaultEvents?: GuestDTO["events"];
 }) {
   const action = guest ? updateGuest.bind(null, projectExternalId, guest.externalId) : createGuest.bind(null, projectExternalId);
   const [state, formAction, pending] = useActionState(action, undefined);
@@ -43,6 +43,14 @@ export function GuestDialog({
           <select name="rsvp" defaultValue={guest?.rsvp ?? "pending"} className={ui.input}>
             {RSVPS.map((r) => <option key={r} value={r}>{r[0].toUpperCase() + r.slice(1)}</option>)}
           </select></label>
+        {hasChurch ? (
+          <label><span className={ui.label}>Invited to</span>
+            <select name="events" defaultValue={guest?.events ?? defaultEvents} className={ui.input}>
+              {EVENTS.map((e) => <option key={e} value={e}>{e === "both" ? "Church + banquet" : EVENT_LABEL[e]}</option>)}
+            </select></label>
+        ) : (
+          <input type="hidden" name="events" value={guest?.events ?? "banquet"} />
+        )}
         <label><span className={ui.label}>Relationship</span>
           <input name="relationship" list="relationships" defaultValue={guest?.relationship ?? ""} placeholder="Family, Friends, Colleagues…" className={ui.input} />
           <datalist id="relationships">{relationships.map((r) => <option key={r} value={r} />)}</datalist></label>

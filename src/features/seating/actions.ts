@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FLOORPLAN_BUCKET, isValidFloorplanPath, missingNumberedTables } from "./floorplan";
-import { floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
+import { bulkEventsSchema, floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
 import { nameKey } from "./import";
-import type { ConstraintType } from "./types";
+import { eventFlags, type ConstraintType, type GuestEvents } from "./types";
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser, getProjectContext } from "@/features/projects/context";
 
@@ -42,6 +42,7 @@ function parseGuest(form: FormData) {
     groupLabel: form.get("groupLabel") ?? "",
     dietary: form.get("dietary") ?? "",
     rsvp: form.get("rsvp") ?? "pending",
+    events: form.get("events") || undefined,
     plusOneOf: form.get("plusOneOf") ?? "",
   });
 }
@@ -54,7 +55,7 @@ export async function createGuest(pid: string, _: ActionState, form: FormData): 
   const plus = g.plusOneOf ? (await resolveIds(supabase, "seating_guests", ctx.id, [g.plusOneOf])).get(g.plusOneOf) : null;
   const { error } = await supabase.from("seating_guests").insert({
     project_id: ctx.id, name: g.name, side: g.side, relationship: g.relationship, group_label: g.groupLabel,
-    dietary: g.dietary, rsvp_status: g.rsvp, plus_one_of: plus ?? null,
+    dietary: g.dietary, rsvp_status: g.rsvp, plus_one_of: plus ?? null, ...eventFlags(g.events),
   });
   if (error) return { error: "Could not add the guest." };
   refresh(pid);
@@ -73,12 +74,12 @@ export async function updateGuest(pid: string, guestId: string, _: ActionState, 
     .from("seating_guests")
     .update({
       name: g.name, side: g.side, relationship: g.relationship, group_label: g.groupLabel, dietary: g.dietary,
-      rsvp_status: g.rsvp, plus_one_of: g.plusOneOf ? (ids.get(g.plusOneOf) ?? null) : null,
+      rsvp_status: g.rsvp, plus_one_of: g.plusOneOf ? (ids.get(g.plusOneOf) ?? null) : null, ...eventFlags(g.events),
     })
     .eq("id", ids.get(guestId)!);
   if (error) return { error: "Could not save the guest." };
-  // Declined guests give up their seat.
-  if (g.rsvp === "declined") await supabase.from("seating_assignments").delete().eq("guest_id", ids.get(guestId)!);
+  // Declined and church-only guests give up their seat.
+  if (g.rsvp === "declined" || g.events === "church") await supabase.from("seating_assignments").delete().eq("guest_id", ids.get(guestId)!);
   refresh(pid);
   return { message: "Saved." };
 }
@@ -231,7 +232,7 @@ export async function importGuests(pid: string, input: ImportGuestInput[], skipD
     .from("seating_guests")
     .insert(fresh.map((r) => ({
       project_id: ctx.id, name: r.name, side: r.side, relationship: r.relationship, group_label: r.groupLabel,
-      dietary: r.dietary, rsvp_status: r.rsvp,
+      dietary: r.dietary, rsvp_status: r.rsvp, ...eventFlags(r.events),
     })))
     .select("id, name");
   if (error || !inserted || inserted.length !== fresh.length) {
@@ -246,7 +247,7 @@ export async function importGuests(pid: string, input: ImportGuestInput[], skipD
   const full = new Set<string>();
   const assignments: { project_id: number; guest_id: number; table_id: number }[] = [];
   fresh.forEach((r, i) => {
-    if (!r.table || r.rsvp === "declined") return;
+    if (!r.table || r.rsvp === "declined" || r.events === "church") return;
     const t = tableByName.get(nameKey(r.table))!;
     const n = used.get(t.id) ?? 0;
     if (n >= t.capacity) { full.add(r.table); return; }
@@ -344,4 +345,20 @@ export async function createNumberedTables(pid: string, _: ActionState, form: Fo
   if (error) return { error: "Could not create the tables." };
   refresh(pid);
   return { message: `Added ${names.length} table${names.length === 1 ? "" : "s"}.` };
+}
+
+/** Set church/banquet for many guests at once. Guests no longer at the banquet lose their seat. */
+export async function setGuestEvents(pid: string, guestIds: string[], events: GuestEvents): Promise<{ error?: string }> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = bulkEventsSchema.safeParse({ guestIds, events });
+  if (!parsed.success) return { error: "Invalid selection." };
+  const ids = [...(await resolveIds(supabase, "seating_guests", ctx.id, parsed.data.guestIds)).values()];
+  if (!ids.length) return { error: "Guests not found." };
+  for (let i = 0; i < ids.length; i += 200) {
+    const { error } = await supabase.from("seating_guests").update(eventFlags(parsed.data.events)).in("id", ids.slice(i, i + 200));
+    if (error) return { error: "Could not update the guests." };
+    if (parsed.data.events === "church") await supabase.from("seating_assignments").delete().in("guest_id", ids.slice(i, i + 200));
+  }
+  refresh(pid);
+  return {};
 }
