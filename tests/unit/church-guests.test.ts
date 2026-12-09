@@ -28,13 +28,13 @@ describe("guest events", () => {
   it("template has an Event column that round-trips", () => {
     const { rows, errors } = mapGuestRows(guestTemplateRows());
     expect(errors).toEqual([]);
-    expect(rows.map((r) => r.events)).toEqual(["both", "banquet", "church"]);
+    expect(rows.map((r) => r.events)).toEqual(["both", "banquet", "church", "banquet"]);
     const bad = mapGuestRows([["Name", "Event"], ["A", "picnic"]]);
     expect(bad.errors[0].message).toMatch(/unknown event/);
   });
   it("guest list download is sorted by name with the Event column", () => {
     const g = (name: string, events: GuestDTO["events"]): GuestDTO => ({
-      externalId: name, name, side: "both", relationship: null, groupLabel: null, events, dietary: null, rsvp: "pending", plusOneOf: null, tableExternalId: null,
+      externalId: name, name, side: "both", relationship: null, groupLabel: null, events, dietary: null, rsvp: "pending", plusOneOf: null, tableExternalId: null, churchPriority: null, banquetPriority: null, isYoungChild: false,
     });
     const rows = guestListRows([g("Zed", "church"), g("Amy", "both")], []);
     expect(rows.slice(1).map((r) => [r[0], r[6]])).toEqual([["Amy", "Both"], ["Zed", "Church"]]);

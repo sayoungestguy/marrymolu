@@ -50,6 +50,31 @@ export const HELP = {
     title: "Plan your photo stops",
     body: "Add each location in the order you'll visit, with time, permit status and reference photos. “Open full route” opens Google Maps with every stop.",
   },
+  budget: {
+    title: "Your budget",
+    body: "Each item has a budget (what you planned) and, once you have one, a quoted price. Add tax or service charge to the quote, then record deposits and balances as payments. Totals, what's left to pay and upcoming due dates work themselves out.",
+    steps: ["Set your total budget", "Add or import items", "Record payments as you make them"],
+  },
+  budgetImport: {
+    title: "Import your budget sheet",
+    body: "Upload the workbook you already use; the Budget sheet is picked automatically. Deposits come in as paid payments with who paid them, \"-\" marks an item as not needed, and a \"Total Budget\" cell sets your overall budget.",
+  },
+  budgetGifts: {
+    title: "Gift (ang bao) estimate",
+    body: "Estimate what guests might give in a low, mid and high case. Each line is a group of guests times an average amount. We compare it with your expected cost to show the net cost and how much is covered.",
+  },
+  priority: {
+    title: "Invitation priority",
+    body: "Rate each guest A (must invite), B (nice to have) or C (if there's room), separately for church and banquet. Untick a level here to see how many guests, seats and tables you'd need without them.",
+  },
+  volunteerBulk: {
+    title: "Add several volunteers",
+    body: "Fill in a row per person, or copy the rows from Excel or Google Sheets and paste into the first Name box. Phone numbers can use digits, spaces, +, - and brackets. People already on the roster with the same name and phone are skipped.",
+  },
+  kidRule: {
+    title: "Kid rule",
+    body: "Hotels often don't charge or seat young children as a full guest. Set the age and how they count, then tick \"Child under X\" on those guests. Seating and the headcount will use your rule.",
+  },
   church: {
     title: "Church ceremony",
     body: "Turn this on if there's a church service before the banquet. You can then mark each guest as coming to the church, the banquet or both on the Guests page.",

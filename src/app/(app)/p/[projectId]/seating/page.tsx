@@ -10,7 +10,7 @@ export default async function SeatingPage({ params }: { params: Promise<{ projec
   ]);
   return (
     <div className="lg:-mx-4 xl:-mx-12">
-      <SeatingBoard projectExternalId={projectId} canEdit={ctx.canEdit} guests={guests} tables={tables} constraints={constraints} floorplan={floorplan} />
+      <SeatingBoard projectExternalId={projectId} canEdit={ctx.canEdit} guests={guests} tables={tables} constraints={constraints} floorplan={floorplan} kidRule={ctx.project.kidRule} />
     </div>
   );
 }

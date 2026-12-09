@@ -8,14 +8,18 @@ import { taskStats } from "@/features/tasks/grouping";
 import { listTasks } from "@/features/tasks/queries";
 import { listGuests } from "@/features/seating/queries";
 import { listShifts } from "@/features/volunteers/queries";
+import { listUnpaidPayments } from "@/features/budget/queries";
+import { formatMoney } from "@/features/budget/money";
 import { formatDate, todayISO } from "@/lib/dates";
 import { ui } from "@/lib/ui";
 
 export default async function DashboardPage({ params }: { params: Promise<{ projectId: string }> }) {
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
-  const [tasks, guests, shifts] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id, { banquetOnly: true }), listShifts(ctx.id)]);
-  const dutiesFilled = shifts.filter((s) => s.member).length;
+  const [tasks, guests, shifts, unpaid] = await Promise.all([
+    listTasks(ctx.id), listGuests(ctx.id, { banquetOnly: true }), listShifts(ctx.id), listUnpaidPayments(ctx.id),
+  ]);
+  const dutiesFilled = shifts.filter((s) => s.assignees.length).length;
   const invited = guests.filter((g) => g.rsvp !== "declined");
   const seated = invited.filter((g) => g.tableExternalId).length;
   const today = todayISO();
@@ -24,6 +28,10 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
   const upcoming = tasks.filter((t) => t.status !== "done").slice(0, 5);
   const base = `/p/${projectId}/tasks`;
   const { project } = ctx;
+  const in30 = new Date(Date.parse(`${today}T00:00:00Z`) + 30 * 86_400_000).toISOString().slice(0, 10);
+  const overduePay = unpaid.filter((p) => p.dueDate < today);
+  const soonPay = unpaid.filter((p) => p.dueDate >= today && p.dueDate <= in30);
+  const sum = (list: typeof unpaid) => formatMoney(list.reduce((n, p) => n + p.amount, 0), project.currency);
 
   const tiles = [
     { label: "Remaining", value: stats.remaining, icon: ListTodo, href: `${base}?status=open`, tone: "text-foreground" },
@@ -77,6 +85,14 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
               </span>
             </Link>
           </div>
+          {(overduePay.length > 0 || soonPay.length > 0) && (
+            <Link href={`/p/${projectId}/budget`} className={`${ui.card} block transition hover:border-accent/40`}>
+              <span className="text-sm text-muted">Payments</span>
+              {overduePay.length > 0 && <span className="block font-bold text-accent">{overduePay.length} overdue · {sum(overduePay)}</span>}
+              {soonPay.length > 0 && <span className="block">{soonPay.length} due in the next 30 days · {sum(soonPay)}</span>}
+              <span className="block text-xs text-muted">Next: {(overduePay[0] ?? soonPay[0]).itemName} · {formatDate((overduePay[0] ?? soonPay[0]).dueDate)}</span>
+            </Link>
+          )}
           {!project.weddingDate && (
             <p className={ui.muted}>
               Set your wedding date in <Link href={`/p/${projectId}/settings`} className="text-accent">Settings</Link> to start the countdown.

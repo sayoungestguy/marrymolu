@@ -6,7 +6,7 @@ import { assertNoInternalIds } from "../../src/lib/dto";
 let n = 0;
 const g = (over: Partial<GuestDTO> = {}): GuestDTO => ({
   externalId: `g${++n}`, name: `Guest ${n}`, side: "bride", relationship: null, groupLabel: null, events: "banquet",
-  dietary: null, rsvp: "attending", plusOneOf: null, tableExternalId: null, ...over,
+  dietary: null, rsvp: "attending", plusOneOf: null, tableExternalId: null, churchPriority: null, banquetPriority: null, isYoungChild: false, ...over,
 });
 const t = (id: string, capacity: number): TableDTO => ({ externalId: id, name: id, capacity, shape: "round" });
 const tableCounts = (a: Record<string, string>) =>

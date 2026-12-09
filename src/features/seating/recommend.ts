@@ -17,7 +17,9 @@ const groupKeyOf = (g: GuestDTO) => `${g.side}|${(g.groupLabel || g.relationship
  *    then to tables with the same side, then to the emptiest table.
  * 3. "Apart" pairs never share a table; capacity is never exceeded.
  */
-export function suggestSeating(guests: GuestDTO[], tables: TableDTO[], constraints: ConstraintDTO[]): Suggestion {
+export function suggestSeating(
+  guests: GuestDTO[], tables: TableDTO[], constraints: ConstraintDTO[], weight: (g: GuestDTO) => number = () => 1,
+): Suggestion {
   const byId = new Map(guests.map((g) => [g.externalId, g]));
   const tableOf = new Map<string, string>(); // guest -> table (existing + suggested)
   const members = new Map(tables.map((t) => [t.externalId, new Set<string>()]));
@@ -27,7 +29,8 @@ export function suggestSeating(guests: GuestDTO[], tables: TableDTO[], constrain
       members.get(g.tableExternalId)!.add(g.externalId);
     }
   }
-  const remaining = (t: TableDTO) => t.capacity - members.get(t.externalId)!.size;
+  const load = (ids: Iterable<string>) => { let n = 0; for (const id of ids) n += weight(byId.get(id)!); return n; };
+  const remaining = (t: TableDTO) => t.capacity - load(members.get(t.externalId)!);
 
   const apart = new Map<string, Set<string>>();
   const addApart = (a: string, b: string) => apart.set(a, (apart.get(a) ?? new Set()).add(b));
@@ -59,7 +62,7 @@ export function suggestSeating(guests: GuestDTO[], tables: TableDTO[], constrain
     unit.some((id) => [...members.get(t.externalId)!].some((m) => apart.get(id)?.has(m)));
   const internalConflict = (unit: string[]) => unit.some((id) => unit.some((o) => apart.get(id)?.has(o)));
   const canPlace = (unit: string[], t: TableDTO) =>
-    remaining(t) >= unit.length && !conflicts(unit, t) && (unit.length === 1 || !internalConflict(unit));
+    remaining(t) >= load(unit) && !conflicts(unit, t) && (unit.length === 1 || !internalConflict(unit));
   const place = (unit: string[], t: TableDTO) => {
     for (const id of unit) { tableOf.set(id, t.externalId); members.get(t.externalId)!.add(id); }
   };

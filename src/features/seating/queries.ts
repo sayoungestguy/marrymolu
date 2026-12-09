@@ -9,7 +9,7 @@ export async function listGuests(projectId: number, { banquetOnly = false }: { b
   const { data } = await supabase
     .from("seating_guests")
     .select(
-      "external_id, name, side, relationship, group_label, dietary, rsvp_status, attends_church, attends_banquet, plus_one:seating_guests!plus_one_of(external_id), seating_assignments(seating_tables(external_id))",
+      "external_id, name, side, relationship, group_label, dietary, rsvp_status, attends_church, attends_banquet, church_priority, banquet_priority, is_young_child, plus_one:seating_guests!plus_one_of(external_id), seating_assignments(seating_tables(external_id))",
     )
     .eq("project_id", projectId)
     .order("name");

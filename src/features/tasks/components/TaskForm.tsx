@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import { DateField } from "@/components/shared/DateField";
 import type { TagDTO, TaskDTO } from "../types";
 import type { ActionState } from "@/lib/action-state";
 import { TAG_CLASSES } from "@/components/shared/TagChip";
@@ -19,8 +20,9 @@ export function TaskForm({
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
+  const [resets, setResets] = useState(0); // remounts the date field after a reset
   useEffect(() => {
-    if (resetOnSuccess && state?.message) ref.current?.reset();
+    if (resetOnSuccess && state?.message) { ref.current?.reset(); setResets((n) => n + 1); }
   }, [state, resetOnSuccess]);
   const selected = new Set(task?.tags.map((t) => t.externalId));
   const id = task?.externalId ?? "new";
@@ -34,7 +36,7 @@ export function TaskForm({
       </div>
       <div>
         <label className={ui.label} htmlFor={`due-${id}`}>Due date</label>
-        <input id={`due-${id}`} name="dueDate" type="date" defaultValue={task?.dueDate ?? ""} className={ui.input} />
+        <DateField key={resets} id={`due-${id}`} name="dueDate" defaultValue={task?.dueDate ?? ""} label="Due date" />
       </div>
       <div>
         <label className={ui.label} htmlFor={`assignee-${id}`}>Assigned to</label>

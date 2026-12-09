@@ -3,18 +3,21 @@
 import { Trash2, X } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { addConstraint, createGuest, deleteConstraint, deleteGuest, updateGuest } from "../actions";
-import { EVENT_LABEL, EVENTS, RSVPS, SIDES, type ConstraintDTO, type ConstraintType, type GuestDTO } from "../types";
+import { PRIORITY_LABEL } from "../headcount";
+import { EVENT_LABEL, EVENTS, PRIORITIES, RSVPS, SIDES, type ConstraintDTO, type ConstraintType, type GuestDTO } from "../types";
 import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import type { KidRule } from "@/features/projects/types";
 import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function GuestDialog({
-  projectExternalId, guest, guests, constraints, relationships, onClose, hasChurch = false, defaultEvents = "banquet",
+  projectExternalId, guest, guests, constraints, relationships, onClose, hasChurch = false, defaultEvents = "banquet", kidRule = null,
 }: {
   projectExternalId: string; guest?: GuestDTO; guests: GuestDTO[]; constraints: ConstraintDTO[];
-  relationships: string[]; onClose: () => void; hasChurch?: boolean; defaultEvents?: GuestDTO["events"];
+  relationships: string[]; onClose: () => void; hasChurch?: boolean; defaultEvents?: GuestDTO["events"]; kidRule?: KidRule | null;
 }) {
+  const [events, setEvents] = useState<GuestDTO["events"]>(guest?.events ?? (hasChurch ? defaultEvents : "banquet"));
   const action = guest ? updateGuest.bind(null, projectExternalId, guest.externalId) : createGuest.bind(null, projectExternalId);
   const [state, formAction] = useActionState(action, undefined);
   const [busy, start] = useTransition();
@@ -46,12 +49,20 @@ export function GuestDialog({
           </select></label>
         {hasChurch ? (
           <label><span className={ui.label}>Invited to</span>
-            <select name="events" defaultValue={guest?.events ?? defaultEvents} className={ui.input}>
+            <select name="events" value={events} onChange={(e) => setEvents(e.target.value as GuestDTO["events"])} className={ui.input}>
               {EVENTS.map((e) => <option key={e} value={e}>{e === "both" ? "Church + banquet" : EVENT_LABEL[e]}</option>)}
             </select></label>
         ) : (
           <input type="hidden" name="events" value={guest?.events ?? "banquet"} />
         )}
+        {hasChurch && events !== "banquet" && <PriorityPicker name="churchPriority" label="Church priority" value={guest?.churchPriority} />}
+        {events !== "church" && <PriorityPicker name="banquetPriority" label="Banquet priority" value={guest?.banquetPriority} />}
+        {kidRule ? (
+          <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" name="isYoungChild" defaultChecked={guest?.isYoungChild} className="h-5 w-5 accent-primary" />
+            Child under {kidRule.ageLimit} <span className="text-muted">({kidRule.seatWeight === 0 ? "no seat" : kidRule.seatWeight === 0.5 ? "half a seat" : "full seat"} at the table)</span>
+          </label>
+        ) : guest?.isYoungChild ? <input type="hidden" name="isYoungChild" value="on" /> : null}
         <label><span className={ui.label}>Relationship</span>
           <input name="relationship" list="relationships" defaultValue={guest?.relationship ?? ""} placeholder="Family, Friends, Colleagues…" className={ui.input} />
           <datalist id="relationships">{relationships.map((r) => <option key={r} value={r} />)}</datalist></label>
@@ -128,5 +139,15 @@ export function GuestDialog({
         </section>
       )}
     </Modal>
+  );
+}
+
+function PriorityPicker({ name, label, value }: { name: string; label: string; value?: string | null }) {
+  return (
+    <label><span className={ui.label}>{label}</span>
+      <select name={name} defaultValue={value ?? ""} className={ui.input}>
+        <option value="">Not rated</option>
+        {PRIORITIES.map((p) => <option key={p} value={p}>{p} · {PRIORITY_LABEL[p]}</option>)}
+      </select></label>
   );
 }

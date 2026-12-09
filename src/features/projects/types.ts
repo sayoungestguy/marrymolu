@@ -8,7 +8,13 @@ export type ProjectDTO = {
   venue: string | null;
   timeZone: string;
   church: { name: string; address: string | null; time: string | null } | null; // null = no church ceremony
+  kidRule: KidRule | null; // null = every guest counts as one seat
+  budgetTotal: number | null; // cents
+  currency: string;
 };
+
+/** Children under `ageLimit` count as `seatWeight` seats (0, 0.5 or 1) at the banquet. */
+export type KidRule = { ageLimit: number; seatWeight: number };
 
 export type MemberDTO = {
   externalId: string;
@@ -42,6 +48,9 @@ export function toProjectDTO(r: Row): ProjectDTO {
     church: r.has_church
       ? { name: r.church_name ?? "Church", address: r.church_address ?? null, time: r.church_time ? String(r.church_time).slice(0, 5) : null }
       : null,
+    kidRule: r.kid_rule_enabled && r.kid_age_limit ? { ageLimit: Number(r.kid_age_limit), seatWeight: Number(r.kid_seat_weight ?? 0) } : null,
+    budgetTotal: r.budget_total == null ? null : Number(r.budget_total),
+    currency: r.currency ?? "SGD",
   };
 }
 

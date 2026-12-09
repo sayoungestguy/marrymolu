@@ -25,7 +25,11 @@ export const projectSchema = z.object({
     .trim()
     .regex(/^(\d{2}:\d{2})?$/, "Invalid time")
     .transform((v) => v || null),
-}).refine((p) => !p.hasChurch || p.churchName, { message: "Add the church name, or untick the church ceremony", path: ["churchName"] });
+  kidRuleEnabled: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
+  kidAgeLimit: z.preprocess((v) => (v === "" || v == null ? null : v), z.coerce.number().int().min(1, "Age must be 1–17").max(17, "Age must be 1–17").nullable()),
+  kidSeatWeight: z.preprocess((v) => (v === "" || v == null ? 0 : v), z.coerce.number().refine((n) => [0, 0.5, 1].includes(n), "Pick how a child counts")),
+}).refine((p) => !p.kidRuleEnabled || p.kidAgeLimit, { message: "Enter the age for the kid rule, or turn it off", path: ["kidAgeLimit"] })
+  .refine((p) => !p.hasChurch || p.churchName, { message: "Add the church name, or untick the church ceremony", path: ["churchName"] });
 
 export const roleSchema = z.enum(["owner", "editor", "viewer"]);
 

@@ -11,17 +11,19 @@ import type { FloorplanDTO, GuestDTO, TableDTO, TablePosition } from "../types";
 import { FloorplanUpload } from "./FloorplanUpload";
 import { GuestChip } from "./GuestChip";
 import { TablePin } from "./TablePin";
+import { fmtSeats, seatLoad } from "../headcount";
+import type { KidRule } from "@/features/projects/types";
 
 type Positions = Record<string, TablePosition | null>;
 const OFFLINE = "Couldn't save that change. Check your connection and try again.";
 const posFrom = (tables: TableDTO[]): Positions => Object.fromEntries(tables.map((t) => [t.externalId, t.position ?? null]));
 
 export function FloorplanView({
-  projectExternalId, canEdit, floorplan, tables, guests, selected, onSeat, onEditGuest, onUnseat, onEditTable, onSetUpTables,
+  projectExternalId, canEdit, floorplan, tables, guests, selected, onSeat, onEditGuest, onUnseat, onEditTable, onSetUpTables, kidRule = null,
 }: {
   projectExternalId: string; canEdit: boolean; floorplan: FloorplanDTO; tables: TableDTO[]; guests: GuestDTO[]; selected: string | null;
   onSeat: (tableId: string) => void; onEditGuest: (g: GuestDTO) => void; onUnseat: (g: GuestDTO) => void;
-  onEditTable: (t: TableDTO) => void; onSetUpTables: () => void;
+  onEditTable: (t: TableDTO) => void; onSetUpTables: () => void; kidRule?: KidRule | null;
 }) {
   // Optimistic pin positions, re-synced when the server sends fresh tables.
   const [pos, setPos] = useState<Positions>(() => posFrom(tables));
@@ -191,7 +193,8 @@ export function FloorplanView({
                 key={t.externalId}
                 table={t}
                 position={t.position!}
-                seated={seatedAt(t.externalId).length}
+                seated={seatLoad(seatedAt(t.externalId), kidRule)}
+                kids={kidRule ? seatedAt(t.externalId).filter((g) => g.isYoungChild).length : 0}
                 canEdit={canEdit}
                 selecting={!placing && selected !== null}
                 placing={placing}
@@ -221,7 +224,7 @@ export function FloorplanView({
           <div className="flex flex-wrap gap-2">
             {unplaced.map((t) => (
               <button key={t.externalId} onClick={() => onPinTap(t)} className="min-h-11 rounded-full border border-line px-3 text-sm hover:border-accent">
-                {t.name} · {seatedAt(t.externalId).length}/{t.capacity}
+                {t.name} · {fmtSeats(seatLoad(seatedAt(t.externalId), kidRule))}/{t.capacity}
               </button>
             ))}
           </div>
@@ -230,7 +233,7 @@ export function FloorplanView({
 
       {sheetTable && (
         <Modal title={sheetTable.name} confirmDiscard={false} onClose={() => setOpenTable(null)}>
-          <p className={`${ui.muted} mb-3 text-sm`}>{seatedAt(sheetTable.externalId).length} of {sheetTable.capacity} seats taken</p>
+          <p className={`${ui.muted} mb-3 text-sm`}>{fmtSeats(seatLoad(seatedAt(sheetTable.externalId), kidRule))} of {sheetTable.capacity} seats taken</p>
           <div className="space-y-1.5">
             {seatedAt(sheetTable.externalId).map((g) => (
               <GuestChip key={g.externalId} guest={g} canEdit={canEdit} compact

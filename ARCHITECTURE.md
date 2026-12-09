@@ -60,16 +60,18 @@ client ◄──(DTO: external_ids only)── mapper (features/*/types.ts) ◄�
 | Table | Key columns |
 |---|---|
 | `core_profiles` | auth_user_id → auth.users, username (unique), email, display_name, avatar_url |
-| `core_projects` | name, couple_names, wedding_date, venue |
+| `core_projects` | name, couple_names, wedding_date, venue, church details, kid rule (kid_rule_enabled, kid_age_limit, kid_seat_weight), budget_total, currency, budget_gift_scenarios |
 | `core_project_members` | project_id, user_id → core_profiles, role (owner/editor/viewer) |
 | `core_project_invites` | project_id, email, role, token, expires_at, accepted_at |
 | `todo_tasks` | project_id, title, notes, due_date, status, assignee_id, sheet_row_ref, sort_order |
 | `todo_tags` / `todo_task_tags` | name, color / task_id, tag_id |
-| `seating_guests` | name, side, relationship, group_label, dietary, rsvp_status, plus_one_of |
+| `seating_guests` | name, side, relationship, group_label, dietary, rsvp_status, plus_one_of, attends_church/banquet, church_priority/banquet_priority (A/B/C), is_young_child |
 | `seating_tables` | name, capacity, shape, pos_x, pos_y |
 | `seating_assignments` | guest_id (unique), table_id, seat_no |
 | `seating_guest_constraints` | guest_a_id, guest_b_id, type (together/apart) |
-| `volunteer_members` / `volunteer_shifts` | name, phone, role / member_id, duty, start_at, end_at, location, is_checked_in |
+| `volunteer_members` / `volunteer_shifts` | name, phone, role, notes / duty, start_at, end_at, location |
+| `volunteer_shift_members` | shift_id, member_id (unique pair), is_checked_in, checked_in_at. A duty can have several people |
+| `budget_categories` / `budget_items` / `budget_payments` | name, sort_order / category_id, name, quantity_note, estimate_cents, quoted_cents, tax_rate, status, vendor, notes / item_id, label, amount_cents, due_date, is_paid, paid_on, paid_by |
 | `photoshoot_locations` / `photoshoot_location_photos` | name, address, lat, lng, maps_url, time_slot, has_permit, sort_order / storage_path |
 | `sheets_links` / `sheets_sync_logs` | spreadsheet_id, tab_name, column_map / direction, status, message |
 
@@ -107,6 +109,18 @@ Shared helpers live in `src/lib/spreadsheet.ts`. Guest import (`features/seating
 `core_projects` has optional church details (`has_church`, `church_name`, `church_address`, `church_time`). Guests live in `seating_guests` with `attends_church` / `attends_banquet` (at least one must be true), exposed as `events: "church" | "banquet" | "both"`. The Guests page (`/p/[id]/guests`) works on all guests; Seating, the printable plan and the dashboard's seating tile call `listGuests(id, { banquetOnly: true })`. Making a guest church-only removes their seat. Guests are imported, bulk-edited and bulk-deleted (`deleteGuests`, cascades to seats and rules) on the Guests page; Seating only seats them.
 
 In-app help: `components/shared/HelpTip.tsx` renders ⓘ popovers whose copy lives in `src/lib/help.ts`; opened topics are remembered in `localStorage` (`mml-help-seen`).
+
+## Priority, kid rule and headcounts
+`features/seating/headcount.ts` is the single place that turns guests into seats: `seatWeight` (young children count 0, 0.5 or 1 seat under the project's kid rule), `seatLoad`, `priorityBreakdown` and `tablesNeeded`. Table cards, floor-plan pins, auto-seat, import seating, the print view and the Guests "what if?" panel all use it.
+
+## Budget
+Money is stored in **cents** (`bigint`). An item's expected cost is its quote × (1 + tax_rate) when quoted, otherwise its estimate; "not needed" items count as zero. Balances are always quote − paid payments, never typed. Child rows (items, payments, duty assignees) are checked by triggers to belong to the same project as their parent, on top of RLS. Budget import reuses the browser-side spreadsheet flow; in a workbook the sheet whose name matches (e.g. "Budget") is used (`readSpreadsheet(file, /budget/i)`).
+
+## Imports: validation & safety
+All imports parse in the browser, then the server action re-validates with zod, checks the caller can edit, and inserts in chunks. Text that would start a spreadsheet formula (`= + - @`) is refused for volunteer and budget text, and CSV exports prefix such cells with `'` (`neutraliseFormula`), so data can't be turned into a formula when re-opened in Excel.
+
+## Navigation
+`components/layout/nav.ts` defines five groups. The sidebar shows the groups (with the open group's pages on wide screens), the phone bar shows four, and `SectionTabs` shows a group's pages as tabs at the top of the page.
 
 ## Floor plan (seating)
 `seating_floorplans` holds one plan image per project (`storage_path`, pixel `width`/`height`). The image lives in the private `seating` bucket at `<project external_id>/floorplan/<uuid>.<ext>`, with the same member-read / editor-write storage policies as `photoshoot`. Table pins use `seating_tables.pos_x/pos_y` as **fractions (0–1)** of the image plus `is_placed`, so they line up at any screen size or zoom. The upload is compressed in the browser (max 2400 px) and recorded via `recordFloorplan`, which validates the path and deletes the previous file.

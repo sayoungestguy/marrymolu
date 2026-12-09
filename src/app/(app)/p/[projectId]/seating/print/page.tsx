@@ -1,6 +1,7 @@
 import { getProjectContext } from "@/features/projects/context";
 import { PrintBar } from "@/features/seating/components/PrintButton";
 import { pinLabel } from "@/features/seating/floorplan";
+import { fmtSeats, seatLoad } from "@/features/seating/headcount";
 import { getFloorplan, listGuests, listTables } from "@/features/seating/queries";
 import type { GuestDTO } from "@/features/seating/types";
 import { formatDate } from "@/lib/dates";
@@ -18,6 +19,7 @@ export default async function SeatingPrintPage({ params }: { params: Promise<{ p
   const unseated = invited.filter((g) => !g.tableExternalId || !tables.some((t) => t.externalId === g.tableExternalId)).sort(byName);
   const seatedCount = invited.length - unseated.length;
   const { project } = ctx;
+  const load = (id: string) => fmtSeats(seatLoad(atTable(id), project.kidRule));
 
   return (
     <div className="text-foreground print:text-black">
@@ -44,7 +46,7 @@ export default async function SeatingPrintPage({ params }: { params: Promise<{ p
                 className="absolute flex h-8 min-w-8 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-primary bg-white px-1 text-[10px] font-bold leading-none text-black shadow print:shadow-none"
               >
                 {pinLabel(t.name)}
-                <span className="text-[8px] font-normal">{atTable(t.externalId).length}/{t.capacity}</span>
+                <span className="text-[8px] font-normal">{load(t.externalId)}/{t.capacity}</span>
               </span>
             ))}
           </div>
@@ -62,13 +64,13 @@ export default async function SeatingPrintPage({ params }: { params: Promise<{ p
               <section key={t.externalId} className="print-avoid-break rounded-xl border border-line bg-surface p-4 print:rounded-md print:border-neutral-400 print:bg-white print:p-3">
                 <h2 className="flex items-baseline justify-between font-display text-2xl font-semibold print:text-xl">
                   {t.name}
-                  <span className="font-sans text-xs font-normal text-muted print:text-neutral-600">{people.length}/{t.capacity}</span>
+                  <span className="font-sans text-xs font-normal text-muted print:text-neutral-600">{load(t.externalId)}/{t.capacity}</span>
                 </h2>
                 <ol className="mt-2 space-y-0.5 text-sm print:text-[11px]">
                   {people.map((g, i) => (
                     <li key={g.externalId} className="flex gap-2">
                       <span className="w-4 text-right text-muted print:text-neutral-500">{i + 1}</span>
-                      <span>{g.name}{g.dietary && <sup className="ml-0.5 text-accent print:text-black">*</sup>}</span>
+                      <span>{g.name}{project.kidRule && g.isYoungChild && " 👶"}{g.dietary && <sup className="ml-0.5 text-accent print:text-black">*</sup>}</span>
                     </li>
                   ))}
                   {people.length === 0 && <li className="text-muted">Empty</li>}

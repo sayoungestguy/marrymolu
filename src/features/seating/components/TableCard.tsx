@@ -2,22 +2,26 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { Pencil } from "lucide-react";
+import { fmtSeats, seatLoad } from "../headcount";
 import type { GuestDTO, TableDTO } from "../types";
+import type { KidRule } from "@/features/projects/types";
 import { GuestChip } from "./GuestChip";
 
 export function TableCard({
-  table, seated, suggested, canEdit, selecting, onSeatSelected, onEditTable, onEditGuest, onUnseat,
+  table, seated, suggested, canEdit, selecting, onSeatSelected, onEditTable, onEditGuest, onUnseat, kidRule = null,
 }: {
   table: TableDTO; seated: GuestDTO[]; suggested: GuestDTO[]; canEdit: boolean; selecting: boolean;
-  onSeatSelected: () => void; onEditTable: () => void; onEditGuest: (g: GuestDTO) => void; onUnseat: (g: GuestDTO) => void;
+  onSeatSelected: () => void; onEditTable: () => void; onEditGuest: (g: GuestDTO) => void; onUnseat: (g: GuestDTO) => void; kidRule?: KidRule | null;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `table:${table.externalId}`, disabled: !canEdit });
-  const count = seated.length + suggested.length;
+  const people = seated.length + suggested.length;
+  const count = seatLoad([...seated, ...suggested], kidRule);
+  const kids = kidRule ? [...seated, ...suggested].filter((g) => g.isYoungChild).length : 0;
   const over = count > table.capacity;
   return (
     <section
       ref={setNodeRef}
-      aria-label={`${table.name}, ${count} of ${table.capacity} seats`}
+      aria-label={`${table.name}, ${fmtSeats(count)} of ${table.capacity} seats${kids ? `, ${kids} young children` : ""}`}
       className={`rounded-xl border bg-surface p-3.5 text-center transition ${
         isOver || selecting ? "border-2 border-dashed border-accent" : "border-line"
       }`}
@@ -42,7 +46,7 @@ export function TableCard({
         ) : <span className="w-9" />}
       </div>
       <p className={`mb-2 text-sm ${over ? "font-bold text-accent" : "text-muted"}`}>
-        {count} / {table.capacity}{over ? " · over capacity" : ""}
+        {fmtSeats(count)} / {table.capacity}{kids > 0 && ` · ${kids}👶`}{over ? " · over capacity" : ""}
       </p>
       <div className="space-y-1.5 text-left">
         {seated.map((g) => (
@@ -53,7 +57,7 @@ export function TableCard({
             {g.name}<span className="ml-auto text-xs not-italic text-accent">suggested</span>
           </div>
         ))}
-        {count === 0 && <p className="py-2 text-center text-sm text-muted">{canEdit ? "Drop guests here" : "Empty"}</p>}
+        {people === 0 && <p className="py-2 text-center text-sm text-muted">{canEdit ? "Drop guests here" : "Empty"}</p>}
       </div>
     </section>
   );

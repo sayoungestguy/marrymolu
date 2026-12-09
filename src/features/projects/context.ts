@@ -48,7 +48,7 @@ export const getProjectContext = cache(async (projectExternalId: string): Promis
     supabase
       .from("core_projects")
       .select(
-        "id, external_id, name, couple_names, wedding_date, venue, time_zone, has_church, church_name, church_address, church_time, core_project_members!inner(role, core_profiles!inner(auth_user_id))",
+        "id, external_id, name, couple_names, wedding_date, venue, time_zone, has_church, church_name, church_address, church_time, kid_rule_enabled, kid_age_limit, kid_seat_weight, budget_total, currency, core_project_members!inner(role, core_profiles!inner(auth_user_id))",
       )
       .eq("external_id", projectExternalId)
       .eq("core_project_members.core_profiles.auth_user_id", user.id)

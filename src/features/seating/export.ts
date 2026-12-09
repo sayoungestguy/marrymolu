@@ -17,6 +17,7 @@ export function seatingExportRows(guests: GuestDTO[], tables: TableDTO[]): Cell[
     ...sorted.map((g) => [
       g.name, SIDE[g.side], g.relationship ?? "", g.groupLabel ?? "", g.dietary ?? "", RSVP[g.rsvp], EVENT_LABEL[g.events],
       g.plusOneOf ? (nameOf.get(g.plusOneOf) ?? "") : "", g.tableExternalId ? (tableName.get(g.tableExternalId) ?? "") : "",
+      g.churchPriority ?? "", g.banquetPriority ?? "", g.isYoungChild ? "Yes" : "",
     ]),
   ];
 }

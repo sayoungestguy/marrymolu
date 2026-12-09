@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { EVENTS, RSVPS, SIDES } from "./types";
+import { EVENTS, PRIORITIES, RSVPS, SIDES } from "./types";
+
+const priority = z.preprocess((v) => v ?? "", z.union([z.enum(PRIORITIES), z.literal("")]).transform((v) => v || null));
 
 const optional = (max: number) => z.string().trim().max(max).transform((v) => v || null);
 
@@ -12,6 +14,9 @@ export const guestSchema = z.object({
   rsvp: z.enum(RSVPS),
   events: z.enum(EVENTS).default("banquet"),
   plusOneOf: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+  churchPriority: priority,
+  banquetPriority: priority,
+  isYoungChild: z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean()),
 });
 
 export const tableSchema = z.object({
@@ -35,6 +40,9 @@ export const importGuestSchema = z
       events: z.enum(EVENTS).default("banquet"),
       plusOneOf: nullable(100),
       table: nullable(40),
+      churchPriority: z.enum(PRIORITIES).nullable().default(null),
+      banquetPriority: z.enum(PRIORITIES).nullable().default(null),
+      isYoungChild: z.boolean().default(false),
     }),
   )
   .min(1)
@@ -67,3 +75,11 @@ export const floorplanSchema = z.object({
 });
 
 export const bulkEventsSchema = z.object({ guestIds: z.array(z.uuid()).min(1).max(1000), events: z.enum(EVENTS) });
+
+export const bulkPrioritySchema = z.object({
+  guestIds: z.array(z.uuid()).min(1).max(1000),
+  event: z.enum(["church", "banquet"]),
+  priority: z.enum(PRIORITIES).nullable(),
+});
+
+export const bulkChildSchema = z.object({ guestIds: z.array(z.uuid()).min(1).max(1000), isYoungChild: z.boolean() });

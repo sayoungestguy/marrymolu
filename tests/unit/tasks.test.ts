@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterTasks, groupByMonth, taskStats } from "../../src/features/tasks/grouping";
+import { filterTasks, groupByMonth, taskMonths, taskStats } from "../../src/features/tasks/grouping";
 import { toTaskDTO, type TaskDTO } from "../../src/features/tasks/types";
 import { toInviteDTO, toMemberDTO, toProjectDTO } from "../../src/features/projects/types";
 import { assertNoInternalIds } from "../../src/lib/dto";
@@ -35,6 +35,24 @@ describe("filterTasks", () => {
     expect(filterTasks(tasks, { tag: "tag-1", status: "open" })).toHaveLength(1);
     expect(filterTasks(tasks, { assignee: "none" })).toHaveLength(2);
   });
+  it("searches text and filters by month", () => {
+    const tag = { externalId: "tag-1", name: "Vendors", color: "rose" as const };
+    const tasks = [
+      t({ title: "Book photographer", dueDate: "2027-01-10" }),
+      t({ title: "Florist", notes: "Ask about peonies", dueDate: "2027-02-01" }),
+      t({ title: "Cake", tags: [tag], dueDate: "2026-12-01" }),
+      t({ title: "Cake (done)", dueDate: "2026-12-01", status: "done" }),
+      t({ title: "Undated" }),
+    ];
+    expect(filterTasks(tasks, { q: "PHOTO" }).map((x) => x.title)).toEqual(["Book photographer"]);
+    expect(filterTasks(tasks, { q: "peonies" })).toHaveLength(1);
+    expect(filterTasks(tasks, { q: "vendors" })).toHaveLength(1);
+    expect(filterTasks(tasks, { month: "2027-02" }).map((x) => x.title)).toEqual(["Florist"]);
+    expect(filterTasks(tasks, { month: "none" })).toHaveLength(1);
+    expect(filterTasks(tasks, { month: "overdue" }, "2026-12-15").map((x) => x.title)).toEqual(["Cake"]);
+    expect(filterTasks(tasks, { month: "bogus" })).toHaveLength(0);
+    expect(taskMonths(tasks).map((m) => m.key)).toEqual(["2026-12", "2027-01", "2027-02"]);
+  });
 });
 
 describe("DTO mappers never leak internal ids", () => {
@@ -52,5 +70,17 @@ describe("DTO mappers never leak internal ids", () => {
     assertNoInternalIds(toProjectDTO({ id: 1, external_id: "x", name: "n" }));
     assertNoInternalIds(toMemberDTO({ id: 1, project_id: 1, user_id: 2, external_id: "m", role: "editor", core_profiles: { id: 2, external_id: "p", username: "u", email: "e" } }));
     assertNoInternalIds(toInviteDTO({ id: 1, project_id: 1, external_id: "i", email: "e", role: "viewer", token: "t", expires_at: "x" }));
+  });
+});
+
+describe("navigation groups", () => {
+  it("finds the page and its group", async () => {
+    const { GROUPS, groupOf, pageOf } = await import("../../src/components/layout/nav");
+    expect(GROUPS).toHaveLength(5);
+    expect(pageOf("/p/abc/seating/print", "/p/abc")).toBe("seating");
+    expect(groupOf("budget")?.key).toBe("planning");
+    expect(groupOf("seating")?.pages.map((p) => p.href)).toEqual(["guests", "seating"]);
+    expect(groupOf("nope")).toBeUndefined();
+    expect(new Set(GROUPS.flatMap((g) => g.pages.map((p) => p.href))).size).toBe(8);
   });
 });

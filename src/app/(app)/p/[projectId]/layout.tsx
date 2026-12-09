@@ -1,6 +1,7 @@
 import { Settings } from "lucide-react";
 import Link from "next/link";
 import { ProjectNav } from "@/components/layout/ProjectNav";
+import { SectionTabs } from "@/components/layout/SectionTabs";
 import { getProjectContext } from "@/features/projects/context";
 
 export default async function ProjectLayout({ children, params }: { children: React.ReactNode; params: Promise<{ projectId: string }> }) {
@@ -22,6 +23,7 @@ export default async function ProjectLayout({ children, params }: { children: Re
             </Link>
           </span>
         </div>
+        <SectionTabs projectExternalId={ctx.project.externalId} />
         {children}
       </main>
     </div>
