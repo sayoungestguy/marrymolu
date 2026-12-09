@@ -59,10 +59,14 @@ export const normaliseTableName = (v: string) => (/^\d{1,3}$/.test(v) ? `Table $
 
 export const nameKey = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
 
-export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; errors: GuestImportError[]; unknownHeaders: string[] } {
+/** Duplicate check for imports: Name + Side + Relationship, compared in lower case. */
+export const guestKey = (g: { name: string; side: string; relationship?: string | null }) =>
+  [nameKey(g.name), g.side.toLowerCase(), nameKey(g.relationship ?? "")].join("|");
+
+export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; errors: GuestImportError[]; unknownHeaders: string[]; duplicates: GuestImportError[] } {
   const errors: GuestImportError[] = [];
   const headerIdx = table.findIndex((r) => r.some((c) => text(c) !== ""));
-  if (headerIdx < 0) return { rows: [], errors: [{ line: 1, message: "The file is empty." }], unknownHeaders: [] };
+  if (headerIdx < 0) return { rows: [], errors: [{ line: 1, message: "The file is empty." }], unknownHeaders: [], duplicates: [] };
   const cols = new Map<Field, number>();
   const unknownHeaders: string[] = [];
   table[headerIdx].forEach((h, i) => {
@@ -70,11 +74,12 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
     if (f && !cols.has(f)) cols.set(f, i);
     else if (text(h)) unknownHeaders.push(text(h));
   });
-  if (!cols.has("name")) return { rows: [], errors: [{ line: headerIdx + 1, message: 'No "Name" column found. Use the template headers.' }], unknownHeaders };
+  if (!cols.has("name")) return { rows: [], errors: [{ line: headerIdx + 1, message: 'No "Name" column found. Use the template headers.' }], unknownHeaders, duplicates: [] };
 
   const get = (r: unknown[], f: Field) => (cols.has(f) ? text(r[cols.get(f)!]) : "");
   const rows: GuestImportRow[] = [];
   const seen = new Map<string, number>();
+  const duplicates: GuestImportError[] = [];
   for (let i = headerIdx + 1; i < table.length; i++) {
     const r = table[i], line = i + 1;
     if (!r || r.every((c) => text(c) === "")) continue;
@@ -88,11 +93,10 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
     const events = parseEvents(get(r, "events"));
     const plusOneOf = get(r, "plusOneOf");
     const tableName = get(r, "table");
-    const dupOf = seen.get(nameKey(name));
+    const relationship = get(r, "relationship");
     const problems = [
       !name && "missing name",
       name.length > 100 && "name is longer than 100 characters",
-      name && dupOf !== undefined && `same name as row ${dupOf}`,
       side === undefined && `unknown side "${get(r, "side")}" (use Bride, Groom or Both)`,
       events === undefined && `unknown event "${get(r, "events")}" (use Church, Banquet or Both)`,
       rsvp === undefined && `unknown RSVP "${get(r, "rsvp")}" (use Attending, Pending or Declined)`,
@@ -102,15 +106,18 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
       get(r, "dietary").length > 100 && "dietary is longer than 100 characters",
     ].filter(Boolean) as string[];
     if (problems.length) { errors.push({ line, message: problems.join("; ") }); continue; }
-    seen.set(nameKey(name), line);
+    const key = guestKey({ name, side: side!, relationship });
+    const dupOf = seen.get(key);
+    if (dupOf !== undefined) { duplicates.push({ line, message: `same name, side and relationship as row ${dupOf}` }); continue; }
+    seen.set(key, line);
     rows.push({
       line, name, side: side!, rsvp: rsvp!, events: events!,
-      relationship: get(r, "relationship") || null,
+      relationship: relationship || null,
       groupLabel: get(r, "groupLabel") || null,
       dietary: get(r, "dietary") || null,
       plusOneOf: plusOneOf || null,
       table: tableName ? normaliseTableName(tableName) : null,
     });
   }
-  return { rows, errors, unknownHeaders };
+  return { rows, errors, unknownHeaders, duplicates };
 }

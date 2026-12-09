@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FLOORPLAN_BUCKET, isValidFloorplanPath, missingNumberedTables } from "./floorplan";
 import { bulkDeleteSchema, bulkEventsSchema, floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
-import { nameKey } from "./import";
+import { guestKey, nameKey } from "./import";
 import { eventFlags, type ConstraintType, type GuestEvents } from "./types";
 import type { ActionState } from "@/lib/action-state";
 import { getCurrentUser, getProjectContext } from "@/features/projects/context";
@@ -198,12 +198,13 @@ export async function importGuests(pid: string, input: ImportGuestInput[], skipD
   const warnings: string[] = [];
 
   const [{ data: existingGuests }, { data: existingTables }, { data: seatedRows }] = await Promise.all([
-    supabase.from("seating_guests").select("id, name").eq("project_id", ctx.id),
+    supabase.from("seating_guests").select("id, name, side, relationship").eq("project_id", ctx.id),
     supabase.from("seating_tables").select("id, name, capacity").eq("project_id", ctx.id),
     supabase.from("seating_assignments").select("table_id").eq("project_id", ctx.id),
   ]);
   const guestIdByName = new Map((existingGuests ?? []).map((g) => [nameKey(g.name), g.id as number]));
-  const fresh = parsed.data.filter((r) => !(skipDuplicates && guestIdByName.has(nameKey(r.name))));
+  const existingKeys = new Set((existingGuests ?? []).map((g) => guestKey(g)));
+  const fresh = parsed.data.filter((r) => !(skipDuplicates && existingKeys.has(guestKey(r))));
   const skipped = parsed.data.length - fresh.length;
   if (!fresh.length) return { imported: 0, skipped, seated: 0, tablesCreated: 0, warnings };
 

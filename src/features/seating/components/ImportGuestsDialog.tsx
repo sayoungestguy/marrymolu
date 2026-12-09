@@ -32,6 +32,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
   const [rows, setRows] = useState<GuestImportRow[]>([]);
   const [errors, setErrors] = useState<GuestImportError[]>([]);
   const [ignored, setIgnored] = useState<string[]>([]);
+  const [dups, setDups] = useState<GuestImportError[]>([]);
   const [skipDup, setSkipDup] = useState(true);
   const [result, setResult] = useState<GuestImportResult | null>(null);
   const [pending, start] = useTransition();
@@ -40,11 +41,11 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
     setResult(null);
     if (!file) return;
     setFileName(file.name);
-    const fail = (message: string) => { setRows([]); setIgnored([]); setErrors([{ line: 0, message }]); };
+    const fail = (message: string) => { setRows([]); setIgnored([]); setDups([]); setErrors([{ line: 0, message }]); };
     if (file.size > MAX_BYTES) return fail("File is larger than 2 MB.");
     try {
       const out = mapGuestRows(await readSpreadsheet(file));
-      setRows(out.rows); setErrors(out.errors); setIgnored(out.unknownHeaders);
+      setRows(out.rows); setErrors(out.errors); setIgnored(out.unknownHeaders); setDups(out.duplicates);
     } catch {
       fail("Couldn't read that file. Save it as .xlsx or .csv and try again.");
     }
@@ -100,9 +101,15 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
           </label>
           {ignored.length > 0 && <p className="mt-2 text-xs text-muted">Ignored columns: {ignored.join(", ")}</p>}
 
-          {(rows.length > 0 || errors.length > 0) && (
+          {(rows.length > 0 || errors.length > 0 || dups.length > 0) && (
             <div className="mt-4 space-y-3">
-              <p className="text-sm"><b>{rows.length}</b> ready to import{errors.length > 0 && <>, <b className="text-danger">{errors.length}</b> with problems</>}</p>
+              <p className="text-sm"><b>{rows.length}</b> ready to import{errors.length > 0 && <>, <b className="text-danger">{errors.length}</b> with problems</>}{dups.length > 0 && <>, <b>{dups.length}</b> repeated in the file (skipped)</>}</p>
+              {dups.length > 0 && (
+                <details className="text-xs text-muted">
+                  <summary className="cursor-pointer">Show skipped repeats</summary>
+                  <ul className="mt-1 max-h-24 overflow-y-auto">{dups.map((d, i) => <li key={i}>Row {d.line}: {d.message}</li>)}</ul>
+                </details>
+              )}
               {errors.length > 0 && (
                 <ul className="max-h-32 overflow-y-auto rounded-lg border border-danger/30 p-2 text-sm text-danger">
                   {errors.map((e, i) => <li key={i}>{e.line > 0 && <>Row {e.line}: </>}{e.message}</li>)}
@@ -133,7 +140,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
               )}
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input type="checkbox" checked={skipDup} onChange={(e) => setSkipDup(e.target.checked)} className="h-5 w-5 accent-primary" />
-                Skip guests already on the list (same name)
+                Skip guests already on the list (same name, side and relationship)
               </label>
               {result?.error && <p className="text-sm text-danger" role="alert">{result.error}</p>}
               <button type="button" disabled={!rows.length || pending} onClick={onImport} className={`${ui.btn} w-full`}>

@@ -53,6 +53,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | GUEST-02 | As an editor, I want to mark guests as coming to church, banquet or both. | Per-guest picker plus bulk set; Event column in import/export; church-only guests lose their seat | P1 | Done |
 | GUEST-03 | As a member, I want to download the guest list. | Excel/CSV sorted by name, same columns as the import template | P2 | Done |
 | GUEST-04 | As an editor, I want to delete many guests at once. | Tick or select all; confirm; typing DELETE required when removing everyone; seats and rules removed too | P1 | Done |
+| GUEST-05 | As an editor, I want re-imports to skip guests I already have. | Duplicate = same Name + Side + Relationship (case-insensitive); repeats within the file and against the list are skipped; same name with a different side or relationship is imported | P1 | Done |
 
 ## Volunteers
 | ID | Story | Acceptance criteria | Priority | Status |
