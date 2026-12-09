@@ -37,11 +37,8 @@ create policy volunteer_shift_members_insert_editors on volunteer_shift_members 
 create policy volunteer_shift_members_update_editors on volunteer_shift_members for update using (core_can_edit(project_id)) with check (core_can_edit(project_id));
 create policy volunteer_shift_members_delete_editors on volunteer_shift_members for delete using (core_can_edit(project_id));
 
--- Move existing single assignments (and their check-in) into the new table.
-insert into volunteer_shift_members (project_id, shift_id, member_id, is_checked_in, checked_in_at, created_by)
-select s.project_id, s.id, s.member_id, s.is_checked_in, case when s.is_checked_in then s.updated_at end, s.created_by
-from volunteer_shifts s
-where s.member_id is not null;
+-- Beta only: existing duties are cleared rather than migrated (no real user data yet).
+truncate table volunteer_shifts cascade;
 
 alter table volunteer_shifts drop column member_id, drop column is_checked_in;
 
