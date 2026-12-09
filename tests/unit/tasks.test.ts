@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterTasks, groupByMonth, taskStats } from "../../src/features/tasks/grouping";
+import { filterTasks, groupByMonth, taskMonths, taskStats } from "../../src/features/tasks/grouping";
 import { toTaskDTO, type TaskDTO } from "../../src/features/tasks/types";
 import { toInviteDTO, toMemberDTO, toProjectDTO } from "../../src/features/projects/types";
 import { assertNoInternalIds } from "../../src/lib/dto";
@@ -34,6 +34,24 @@ describe("filterTasks", () => {
     const tasks = [t({ tags: [tag] }), t({ status: "done", tags: [tag] }), t({ assignee: { externalId: "u1", name: "A" } })];
     expect(filterTasks(tasks, { tag: "tag-1", status: "open" })).toHaveLength(1);
     expect(filterTasks(tasks, { assignee: "none" })).toHaveLength(2);
+  });
+  it("searches text and filters by month", () => {
+    const tag = { externalId: "tag-1", name: "Vendors", color: "rose" as const };
+    const tasks = [
+      t({ title: "Book photographer", dueDate: "2027-01-10" }),
+      t({ title: "Florist", notes: "Ask about peonies", dueDate: "2027-02-01" }),
+      t({ title: "Cake", tags: [tag], dueDate: "2026-12-01" }),
+      t({ title: "Cake (done)", dueDate: "2026-12-01", status: "done" }),
+      t({ title: "Undated" }),
+    ];
+    expect(filterTasks(tasks, { q: "PHOTO" }).map((x) => x.title)).toEqual(["Book photographer"]);
+    expect(filterTasks(tasks, { q: "peonies" })).toHaveLength(1);
+    expect(filterTasks(tasks, { q: "vendors" })).toHaveLength(1);
+    expect(filterTasks(tasks, { month: "2027-02" }).map((x) => x.title)).toEqual(["Florist"]);
+    expect(filterTasks(tasks, { month: "none" })).toHaveLength(1);
+    expect(filterTasks(tasks, { month: "overdue" }, "2026-12-15").map((x) => x.title)).toEqual(["Cake"]);
+    expect(filterTasks(tasks, { month: "bogus" })).toHaveLength(0);
+    expect(taskMonths(tasks).map((m) => m.key)).toEqual(["2026-12", "2027-01", "2027-02"]);
   });
 });
 

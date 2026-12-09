@@ -1,3 +1,4 @@
+import { todayISO } from "@/lib/dates";
 import type { TaskDTO } from "./types";
 
 export type MonthGroup = { key: string; label: string; tasks: TaskDTO[] };
@@ -39,13 +40,31 @@ export function taskStats(tasks: TaskDTO[], today: string): TaskStats {
   };
 }
 
-export type TaskFilters = { tag?: string; status?: string; assignee?: string };
+/** `month` is "YYYY-MM", "none" (no due date) or "overdue" (open and past due). `q` searches title, notes, tags and assignee. */
+export type TaskFilters = { tag?: string; status?: string; assignee?: string; q?: string; month?: string };
 
-export function filterTasks(tasks: TaskDTO[], f: TaskFilters): TaskDTO[] {
+const matchesText = (t: TaskDTO, q: string) =>
+  [t.title, t.notes, t.assignee?.name, ...t.tags.map((g) => g.name)].some((v) => v?.toLowerCase().includes(q));
+
+function matchesMonth(t: TaskDTO, month: string, today: string) {
+  if (month === "none") return !t.dueDate;
+  if (month === "overdue") return t.status !== "done" && !!t.dueDate && t.dueDate < today;
+  return /^\d{4}-\d{2}$/.test(month) && !!t.dueDate?.startsWith(month);
+}
+
+export function filterTasks(tasks: TaskDTO[], f: TaskFilters, today = todayISO()): TaskDTO[] {
+  const q = f.q?.trim().toLowerCase().slice(0, 100);
   return tasks.filter(
     (t) =>
       (!f.tag || t.tags.some((g) => g.externalId === f.tag)) &&
       (!f.status || (f.status === "open" ? t.status !== "done" : t.status === f.status)) &&
-      (!f.assignee || (f.assignee === "none" ? !t.assignee : t.assignee?.externalId === f.assignee)),
+      (!f.assignee || (f.assignee === "none" ? !t.assignee : t.assignee?.externalId === f.assignee)) &&
+      (!q || matchesText(t, q)) &&
+      (!f.month || matchesMonth(t, f.month, today)),
   );
+}
+
+/** Months that have tasks, oldest first, for the Month filter. */
+export function taskMonths(tasks: TaskDTO[]): { key: string; label: string }[] {
+  return [...new Set(tasks.map((t) => t.dueDate?.slice(0, 7)).filter((m): m is string => !!m))].sort().map((key) => ({ key, label: monthLabel(key) }));
 }

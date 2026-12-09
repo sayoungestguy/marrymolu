@@ -1,5 +1,5 @@
 import { HelpTip } from "@/components/shared/HelpTip";
-import { Plus, Tags } from "lucide-react";
+import { Plus, Search, Tags } from "lucide-react";
 import Link from "next/link";
 import { getProjectContext } from "@/features/projects/context";
 import { listMembers } from "@/features/projects/queries";
@@ -10,12 +10,12 @@ import { ImportTasksButton } from "@/features/tasks/components/ImportTasksDialog
 import { TagManager } from "@/features/tasks/components/TagManager";
 import { TaskForm } from "@/features/tasks/components/TaskForm";
 import { TaskItem } from "@/features/tasks/components/TaskItem";
-import { filterTasks, groupByMonth } from "@/features/tasks/grouping";
+import { filterTasks, groupByMonth, taskMonths } from "@/features/tasks/grouping";
 import { listTags, listTasks } from "@/features/tasks/queries";
 import { todayISO } from "@/lib/dates";
 import { ui } from "@/lib/ui";
 
-type Search = { tag?: string; status?: string; assignee?: string; view?: string };
+type Search = { tag?: string; status?: string; assignee?: string; view?: string; q?: string; month?: string };
 
 export default async function TasksPage({ params, searchParams }: { params: Promise<{ projectId: string }>; searchParams: Promise<Search> }) {
   const { projectId } = await params;
@@ -29,7 +29,8 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
   const view = filters.view === "list" ? "list" : "month";
   const groups = view === "month" ? groupByMonth(visible) : [{ key: "all", label: "", tasks: visible }];
   const today = todayISO();
-  const hasFilters = Boolean(filters.tag || filters.status || filters.assignee);
+  const hasFilters = Boolean(filters.tag || filters.status || filters.assignee || filters.q || filters.month);
+  const months = taskMonths(tasks);
   const sheetUrlFor = (ref: string | null) => (sheet && ref ? buildSheetLink(sheet.spreadsheetId, sheet.gid, ref) : null);
   const viewHref = (v: string) => {
     const q = new URLSearchParams(Object.entries({ ...filters, view: v }).filter(([, val]) => val) as [string, string][]);
@@ -75,8 +76,18 @@ export default async function TasksPage({ params, searchParams }: { params: Prom
         </details>
       )}
 
-      <form className="flex flex-wrap gap-2" aria-label="Filter tasks">
+      <form className="flex flex-wrap gap-2" aria-label="Filter tasks" role="search">
         <input type="hidden" name="view" value={view} />
+        <label className="relative min-w-48 flex-1 basis-full sm:basis-auto">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          <input type="search" name="q" defaultValue={filters.q ?? ""} maxLength={100} placeholder="Search tasks, notes, tags" aria-label="Search tasks" className={`${ui.input} pl-9`} />
+        </label>
+        <select name="month" defaultValue={filters.month ?? ""} aria-label="Month" className={`${ui.input} w-auto`}>
+          <option value="">Any month</option>
+          <option value="overdue">Overdue</option>
+          {months.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
+          <option value="none">No date</option>
+        </select>
         <select name="status" defaultValue={filters.status ?? ""} aria-label="Status" className={`${ui.input} w-auto`}>
           <option value="">All statuses</option>
           <option value="open">Not done</option>
