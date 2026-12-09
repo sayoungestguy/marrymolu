@@ -7,9 +7,10 @@ import { TAG_COLORS, type TagDTO } from "../types";
 import { TagChip } from "@/components/shared/TagChip";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function TagManager({ projectExternalId, tags }: { projectExternalId: string; tags: TagDTO[] }) {
-  const [state, action, pending] = useActionState(createTag.bind(null, projectExternalId), undefined);
+  const [state, action] = useActionState(createTag.bind(null, projectExternalId), undefined);
   const [, start] = useTransition();
   return (
     <div className="space-y-3">
@@ -32,7 +33,7 @@ export function TagManager({ projectExternalId, tags }: { projectExternalId: str
         <select name="color" aria-label="Tag colour" className={`${ui.input} w-auto`}>
           {TAG_COLORS.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
-        <button disabled={pending} className={ui.btnGhost}>Add tag</button>
+        <SubmitButton className={ui.btnGhost}>Add tag</SubmitButton>
       </form>
       <FormMessage state={state} />
     </div>

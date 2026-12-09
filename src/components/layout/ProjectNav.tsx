@@ -1,9 +1,9 @@
 "use client";
 
-import { Armchair, Camera, CheckSquare, HandHeart, LayoutDashboard, LogOut, Settings, FolderHeart, Users } from "lucide-react";
+import { Armchair, Camera, CheckSquare, HandHeart, LayoutDashboard, Settings, FolderHeart, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "@/features/auth/actions";
+import { LogoutButton } from "@/components/shared/LogoutButton";
 
 const ITEMS: { href: string; label: string; icon: typeof Settings; short?: string }[] = [
   { href: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -47,12 +47,7 @@ export function ProjectNav({ projectExternalId, projectName, viewOnly }: { proje
           </Link>
         </nav>
         {viewOnly && <span className="mb-2 hidden rounded-full bg-blush text-accent px-3 py-1 text-center text-xs xl:block">View only</span>}
-        <form action={signOut}>
-          <button title="Log out" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-muted hover:bg-foreground/5">
-            <LogOut className="h-5 w-5 shrink-0" />
-            <span className="hidden xl:inline">Log out</span>
-          </button>
-        </form>
+        <LogoutButton />
       </aside>
 
       {/* Phone bottom tab bar */}

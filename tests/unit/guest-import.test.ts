@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seatingExportRows } from "@/features/seating/export";
-import { mapGuestRows, MAX_GUEST_ROWS, normaliseTableName, parseRsvp, parseSide } from "@/features/seating/import";
+import { guestKey, mapGuestRows, MAX_GUEST_ROWS, normaliseTableName, parseRsvp, parseSide } from "@/features/seating/import";
 import { GUEST_COLUMNS, guestTemplateRows } from "@/features/seating/template";
 import type { GuestDTO, TableDTO } from "@/features/seating/types";
 
@@ -39,13 +39,25 @@ describe("mapGuestRows", () => {
       ["Name", "Side", "RSVP", "Plus-one of"],
       ["Ann", "", "", ""],
       ["", "Bride", "", ""],
-      ["ann ", "", "", ""],
+      ["Dee", "", "", ""],
       ["Bob", "uncle", "maybe later", ""],
       ["Cat", "", "", "Cat"],
     ]);
-    expect(rows.map((r) => r.name)).toEqual(["Ann"]);
-    expect(errors.map((e) => e.line)).toEqual([3, 4, 5, 6]);
-    expect(errors[1].message).toMatch(/same name as row 2/);
+    expect(rows.map((r) => r.name)).toEqual(["Ann", "Dee"]);
+    expect(errors.map((e) => e.line)).toEqual([3, 5, 6]);
+  });
+  it("skips repeats by Name + Side + Relationship, ignoring case", () => {
+    const { rows, duplicates, errors } = mapGuestRows([
+      ["Name", "Side", "Relationship"],
+      ["Ann Tan", "Bride", "Aunt"],
+      ["ann  tan ", "bride", "AUNT"],
+      ["Ann Tan", "Groom", "Aunt"],
+      ["Ann Tan", "Bride", "Cousin"],
+    ]);
+    expect(errors).toEqual([]);
+    expect(rows).toHaveLength(3);
+    expect(duplicates).toEqual([{ line: 3, message: "same name, side and relationship as row 2" }]);
+    expect(guestKey({ name: " Ann  TAN", side: "bride", relationship: null })).toBe(guestKey({ name: "ann tan", side: "BRIDE", relationship: "" }));
   });
   it("requires a Name column and caps rows", () => {
     expect(mapGuestRows([["Foo"], ["x"]]).errors[0].message).toMatch(/Name/);

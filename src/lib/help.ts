@@ -23,7 +23,7 @@ export const HELP = {
   },
   guestImport: {
     title: "Import from Excel",
-    body: "Start from the template so the columns match. Event and Table are optional: leave Event blank for Banquet, and any tables you name are created and filled for you.",
+    body: "Start from the template so the columns match. Event and Table are optional: leave Event blank for Banquet, and any tables you name are created and filled for you. Guests with the same name, side and relationship as someone already on the list are skipped.",
   },
   guestBulk: {
     title: "Change many guests at once",

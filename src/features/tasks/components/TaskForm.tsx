@@ -6,6 +6,7 @@ import type { ActionState } from "@/lib/action-state";
 import { TAG_CLASSES } from "@/components/shared/TagChip";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export type AssigneeOption = { externalId: string; name: string };
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
@@ -16,7 +17,7 @@ export function TaskForm({
   action: Action; tags: TagDTO[]; assignees: AssigneeOption[]; task?: TaskDTO;
   submitLabel: string; resetOnSuccess?: boolean; sheetLinked: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (resetOnSuccess && state?.message) ref.current?.reset();
@@ -74,7 +75,7 @@ export function TaskForm({
         <textarea id={`notes-${id}`} name="notes" rows={2} defaultValue={task?.notes ?? ""} className={ui.input} />
       </div>
       <div className="sm:col-span-2">
-        <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : submitLabel}</button>
+        <SubmitButton className={ui.btn} pendingLabel="Saving…">{submitLabel}</SubmitButton>
       </div>
     </form>
   );

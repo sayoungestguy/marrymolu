@@ -7,6 +7,7 @@ import { EVENT_LABEL, EVENTS, RSVPS, SIDES, type ConstraintDTO, type ConstraintT
 import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function GuestDialog({
   projectExternalId, guest, guests, constraints, relationships, onClose, hasChurch = false, defaultEvents = "banquet",
@@ -15,7 +16,7 @@ export function GuestDialog({
   relationships: string[]; onClose: () => void; hasChurch?: boolean; defaultEvents?: GuestDTO["events"];
 }) {
   const action = guest ? updateGuest.bind(null, projectExternalId, guest.externalId) : createGuest.bind(null, projectExternalId);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [busy, start] = useTransition();
   const [ruleGuest, setRuleGuest] = useState("");
   const [ruleType, setRuleType] = useState<ConstraintType>("together");
@@ -64,7 +65,7 @@ export function GuestDialog({
             {others.map((g) => <option key={g.externalId} value={g.externalId}>{g.name}</option>)}
           </select></label>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : guest ? "Save guest" : "Add guest"}</button>
+          <SubmitButton className={ui.btn} pendingLabel="Saving…">{guest ? "Save guest" : "Add guest"}</SubmitButton>
           {guest && (
             <button
               type="button"

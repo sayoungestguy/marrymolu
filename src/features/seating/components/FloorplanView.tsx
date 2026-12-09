@@ -229,7 +229,7 @@ export function FloorplanView({
       )}
 
       {sheetTable && (
-        <Modal title={sheetTable.name} onClose={() => setOpenTable(null)}>
+        <Modal title={sheetTable.name} confirmDiscard={false} onClose={() => setOpenTable(null)}>
           <p className={`${ui.muted} mb-3 text-sm`}>{seatedAt(sheetTable.externalId).length} of {sheetTable.capacity} seats taken</p>
           <div className="space-y-1.5">
             {seatedAt(sheetTable.externalId).map((g) => (

@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { signUp } from "../actions";
 import { FormMessage } from "./FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function SignupForm({ next }: { next?: string }) {
-  const [state, action, pending] = useActionState(signUp, undefined);
+  const [state, action] = useActionState(signUp, undefined);
   return (
     <form action={action} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
@@ -27,7 +28,7 @@ export function SignupForm({ next }: { next?: string }) {
         <label className={ui.label} htmlFor="password">Password</label>
         <input id="password" name="password" type="password" minLength={8} autoComplete="new-password" required className={ui.input} />
       </div>
-      <button disabled={pending} className={`${ui.btn} w-full`}>{pending ? "Creating account…" : "Create account"}</button>
+      <SubmitButton className={`${ui.btn} w-full`} pendingLabel="Creating account…">{"Create account"}</SubmitButton>
     </form>
   );
 }

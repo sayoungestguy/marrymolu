@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { saveSheetLink } from "../actions";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function SheetLinkForm({ projectExternalId, url, tabName, canEdit }: { projectExternalId: string; url: string; tabName: string; canEdit: boolean }) {
-  const [state, action, pending] = useActionState(saveSheetLink.bind(null, projectExternalId), undefined);
+  const [state, action] = useActionState(saveSheetLink.bind(null, projectExternalId), undefined);
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-[1fr_12rem]">
       <div className="sm:col-span-2"><FormMessage state={state} /></div>
@@ -21,7 +22,7 @@ export function SheetLinkForm({ projectExternalId, url, tabName, canEdit }: { pr
       {canEdit && (
         <div className="sm:col-span-2">
           <p className="mb-3 text-sm text-muted">Open the timeline tab in Google Sheets and copy the URL, so the tab is included. Leave it empty to unlink.</p>
-          <button disabled={pending} className={ui.btn}>Save sheet link</button>
+          <SubmitButton className={ui.btn}>Save sheet link</SubmitButton>
         </div>
       )}
     </form>

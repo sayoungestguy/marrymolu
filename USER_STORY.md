@@ -15,6 +15,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | CORE-08 | As a viewer, I want a read-only view, so that I can follow along without breaking anything. | Edit controls hidden; DB rejects writes | P1 | Done |
 | CORE-08 | As an editor, I want to add an optional church ceremony to the project. | Toggle in project settings; church name, address, start time; shown on the dashboard | P1 | Done |
 | CORE-09 | As a new member, I want short in-app help. | ⓘ popovers on each page and key controls; unread dot until opened once | P2 | Done |
+| CORE-10 | As a user, I want clear feedback when saving and leaving. | Spinner + disabled save buttons while saving; log-out button highlights and presses in, spins while signing out; closing a modal with unsaved changes asks Discard / Keep editing; help popovers fit on phones (scrollable sheet, kept in viewport) | P1 | Done |
 
 ## Dashboard
 | ID | Story | Acceptance criteria | Priority | Status |
@@ -53,6 +54,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | GUEST-02 | As an editor, I want to mark guests as coming to church, banquet or both. | Per-guest picker plus bulk set; Event column in import/export; church-only guests lose their seat | P1 | Done |
 | GUEST-03 | As a member, I want to download the guest list. | Excel/CSV sorted by name, same columns as the import template | P2 | Done |
 | GUEST-04 | As an editor, I want to delete many guests at once. | Tick or select all; confirm; typing DELETE required when removing everyone; seats and rules removed too | P1 | Done |
+| GUEST-05 | As an editor, I want re-imports to skip guests I already have. | Duplicate = same Name + Side + Relationship (case-insensitive); repeats within the file and against the list are skipped; same name with a different side or relationship is imported | P1 | Done |
 
 ## Volunteers
 | ID | Story | Acceptance criteria | Priority | Status |

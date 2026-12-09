@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/shared/SubmitButton";
 import { acceptInvite } from "@/features/projects/actions";
 import { ui } from "@/lib/ui";
 
@@ -9,7 +10,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <h1 className="font-display text-3xl text-accent">You&rsquo;re invited 💌</h1>
         <p className={ui.muted}>Join this wedding project on MarryMoLu.</p>
         <form action={acceptInvite.bind(null, token)}>
-          <button className={`${ui.btn} w-full`}>Accept invite</button>
+          <SubmitButton className={`${ui.btn} w-full`} pendingLabel="Joining…">Accept invite</SubmitButton>
         </form>
       </div>
     </main>
