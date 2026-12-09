@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /**
  * Bottom sheet on phones, centred dialog on larger screens.
  * If the user has typed or changed anything inside, closing by tapping outside, Escape or ✕
- * first asks "Discard changes?". Saving code that calls `onClose` itself is not interrupted.
+ * first asks "Discard changes?". Submitting a form inside counts as saved. Code that calls `onClose` itself is not interrupted.
  * Pass `confirmDiscard={false}` for dialogs whose inputs aren't worth guarding.
  */
 export function Modal({
@@ -44,6 +44,7 @@ export function Modal({
         onClick={(e) => e.stopPropagation()}
         onInput={markDirty}
         onChange={markDirty}
+        onSubmit={() => { dirty.current = false; }}
         className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-xl"
       >
         <div className="mb-4 flex items-center justify-between">

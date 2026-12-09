@@ -46,7 +46,7 @@ function ImportTasksDialog({ projectExternalId, onClose }: { projectExternalId: 
       return;
     }
     try {
-      const out = mapRows(await readSpreadsheet(file));
+      const out = mapRows(await readSpreadsheet(file, /task|to.?do|checklist/i));
       setRows(out.rows); setErrors(out.errors); setIgnored(out.unknownHeaders);
     } catch {
       setRows([]); setIgnored([]);

@@ -49,12 +49,27 @@ export async function downloadXlsx(rows: readonly (readonly Cell[])[], fileName:
   await writeXlsxFile(data, widths ? { columns: widths.map((width) => ({ width })) } : undefined).toFile(fileName);
 }
 
-export async function readSpreadsheet(file: File): Promise<unknown[][]> {
+/** Pick the sheet whose name matches `prefer` (e.g. /budget/i), else the first sheet. */
+export function pickSheet<T>(sheets: { sheet: string; data: T }[], prefer?: RegExp): { sheet: string; data: T } | undefined {
+  return (prefer && sheets.find((s) => prefer.test(s.sheet))) || sheets[0];
+}
+
+/**
+ * Rows of a .csv, or of one sheet of an .xlsx. In a workbook with several sheets, the sheet whose
+ * name matches `prefer` is used (so "Budget & Expenses" is found even when it isn't the first tab).
+ */
+export async function readSpreadsheet(file: File, prefer?: RegExp): Promise<unknown[][]> {
+  return (await readSpreadsheetNamed(file, prefer)).rows;
+}
+
+export async function readSpreadsheetNamed(file: File, prefer?: RegExp): Promise<{ rows: unknown[][]; sheet: string | null; sheets: string[] }> {
   if (/\.csv$/i.test(file.name) || file.type === "text/csv") {
     const Papa = (await import("papaparse")).default;
     const text = (await file.text()).replace(/^﻿/, "");
-    return Papa.parse<string[]>(text, { skipEmptyLines: "greedy" }).data;
+    return { rows: Papa.parse<string[]>(text, { skipEmptyLines: "greedy" }).data, sheet: null, sheets: [] };
   }
-  const { readSheet } = await import("read-excel-file/browser");
-  return (await readSheet(file)) as unknown[][];
+  const { default: readXlsxFile } = await import("read-excel-file/browser");
+  const sheets = await readXlsxFile(file);
+  const chosen = pickSheet(sheets, prefer);
+  return { rows: (chosen?.data ?? []) as unknown[][], sheet: chosen?.sheet ?? null, sheets: sheets.map((s) => s.sheet) };
 }

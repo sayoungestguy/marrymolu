@@ -10,6 +10,7 @@ export type ProjectDTO = {
   church: { name: string; address: string | null; time: string | null } | null; // null = no church ceremony
   kidRule: KidRule | null; // null = every guest counts as one seat
   budgetTotal: number | null; // cents
+  currency: string;
 };
 
 /** Children under `ageLimit` count as `seatWeight` seats (0, 0.5 or 1) at the banquet. */
@@ -49,6 +50,7 @@ export function toProjectDTO(r: Row): ProjectDTO {
       : null,
     kidRule: r.kid_rule_enabled && r.kid_age_limit ? { ageLimit: Number(r.kid_age_limit), seatWeight: Number(r.kid_seat_weight ?? 0) } : null,
     budgetTotal: r.budget_total == null ? null : Number(r.budget_total),
+    currency: r.currency ?? "SGD",
   };
 }
 

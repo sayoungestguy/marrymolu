@@ -46,7 +46,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
     const fail = (message: string) => { setRows([]); setIgnored([]); setDups([]); setErrors([{ line: 0, message }]); };
     if (file.size > MAX_BYTES) return fail("File is larger than 2 MB.");
     try {
-      const out = mapGuestRows(await readSpreadsheet(file));
+      const out = mapGuestRows(await readSpreadsheet(file, /guest/i));
       setRows(out.rows); setErrors(out.errors); setIgnored(out.unknownHeaders); setDups(out.duplicates);
     } catch {
       fail("Couldn't read that file. Save it as .xlsx or .csv and try again.");

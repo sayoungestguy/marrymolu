@@ -273,7 +273,7 @@ function MembersFromFile({ pid, existing, onDone, onClose }: { pid: string; exis
     if (!/\.(xlsx|csv)$/i.test(file.name)) return fail("Choose an .xlsx or .csv file.");
     if (file.size > MAX_BYTES) return fail("File is larger than 2 MB.");
     try {
-      const out = mapMemberRows(await readSpreadsheet(file));
+      const out = mapMemberRows(await readSpreadsheet(file, /volunteer|helper|team/i));
       setRows(out.rows); setErrors(out.errors); setDups(out.duplicates); setIgnored(out.unknownHeaders);
     } catch {
       fail("Couldn't read that file. Save it as .xlsx or .csv and try again.");
