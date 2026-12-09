@@ -72,3 +72,15 @@ describe("DTO mappers never leak internal ids", () => {
     assertNoInternalIds(toInviteDTO({ id: 1, project_id: 1, external_id: "i", email: "e", role: "viewer", token: "t", expires_at: "x" }));
   });
 });
+
+describe("navigation groups", () => {
+  it("finds the page and its group", async () => {
+    const { GROUPS, groupOf, pageOf } = await import("../../src/components/layout/nav");
+    expect(GROUPS).toHaveLength(5);
+    expect(pageOf("/p/abc/seating/print", "/p/abc")).toBe("seating");
+    expect(groupOf("budget")?.key).toBe("planning");
+    expect(groupOf("seating")?.pages.map((p) => p.href)).toEqual(["guests", "seating"]);
+    expect(groupOf("nope")).toBeUndefined();
+    expect(new Set(GROUPS.flatMap((g) => g.pages.map((p) => p.href))).size).toBe(8);
+  });
+});
