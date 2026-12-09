@@ -54,6 +54,10 @@ export const HELP = {
     title: "Invitation priority",
     body: "Rate each guest A (must invite), B (nice to have) or C (if there's room), separately for church and banquet. Untick a level here to see how many guests, seats and tables you'd need without them.",
   },
+  volunteerBulk: {
+    title: "Add several volunteers",
+    body: "Fill in a row per person, or copy the rows from Excel or Google Sheets and paste into the first Name box. Phone numbers can use digits, spaces, +, - and brackets. People already on the roster with the same name and phone are skipped.",
+  },
   kidRule: {
     title: "Kid rule",
     body: "Hotels often don't charge or seat young children as a full guest. Set the age and how they count, then tick \"Child under X\" on those guests. Seating and the headcount will use your rule.",

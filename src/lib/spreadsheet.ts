@@ -12,8 +12,14 @@ export const normaliseHeader = (h: unknown) =>
 export const cellText = (v: unknown) =>
   v === null || v === undefined ? "" : v instanceof Date ? v.toISOString().slice(0, 10) : String(v).trim();
 
+/**
+ * Text that a spreadsheet app would run as a formula (=, +, -, @, tab, CR at the start) gets a leading
+ * apostrophe so it opens as plain text. Phone numbers and plain numbers like "+65 9123 4567" or "-20" are left alone.
+ */
+export const neutraliseFormula = (s: string) => (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s) ? `'${s}` : s);
+
 const csvCell = (v: Cell) => {
-  const s = v === null ? "" : String(v);
+  const s = v === null ? "" : typeof v === "number" ? String(v) : neutraliseFormula(String(v));
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
@@ -38,6 +44,7 @@ export function downloadCsv(rows: readonly (readonly Cell[])[], fileName: string
 /** First row is bold (headers). */
 export async function downloadXlsx(rows: readonly (readonly Cell[])[], fileName: string, widths?: number[]) {
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
+  // Strings are written as text cells, so they are never evaluated as formulas.
   const data = rows.map((r, i) => r.map((v) => (i === 0 ? { value: v ?? "", fontWeight: "bold" as const } : { value: v ?? "" })));
   await writeXlsxFile(data, widths ? { columns: widths.map((width) => ({ width })) } : undefined).toFile(fileName);
 }

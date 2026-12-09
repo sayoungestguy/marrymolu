@@ -15,7 +15,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ proj
   const { projectId } = await params;
   const ctx = await getProjectContext(projectId);
   const [tasks, guests, shifts] = await Promise.all([listTasks(ctx.id), listGuests(ctx.id, { banquetOnly: true }), listShifts(ctx.id)]);
-  const dutiesFilled = shifts.filter((s) => s.member).length;
+  const dutiesFilled = shifts.filter((s) => s.assignees.length).length;
   const invited = guests.filter((g) => g.rsvp !== "declined");
   const seated = invited.filter((g) => g.tableExternalId).length;
   const today = todayISO();

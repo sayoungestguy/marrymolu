@@ -5,8 +5,8 @@ import { AlertTriangle, Check, MapPin, Pencil, Phone, Plus, UserPlus } from "luc
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { setCheckIn } from "../actions";
-import { findOverlaps, groupByDay, initials, telHref } from "../runsheet";
-import type { MemberDTO, ShiftDTO } from "../types";
+import { findClashes, groupByDay, initials, telHref } from "../runsheet";
+import type { AssigneeDTO, MemberDTO, ShiftDTO } from "../types";
 import { MemberDialog, ShiftDialog } from "./Dialogs";
 import { formatDayLong, formatTime } from "@/lib/timezone";
 import { ui } from "@/lib/ui";
@@ -27,20 +27,22 @@ export function VolunteersView({
   const [, start] = useTransition();
   const close = useCallback(() => setDialog(null), []);
 
-  const isChecked = (s: ShiftDTO) => checked[s.externalId] ?? s.isCheckedIn;
-  const clashes = useMemo(() => findOverlaps(shifts), [shifts]);
+  const isChecked = (a: AssigneeDTO) => checked[a.externalId] ?? a.isCheckedIn;
+  const clashes = useMemo(() => findClashes(shifts), [shifts]);
   const days = useMemo(() => groupByDay(shifts, tz), [shifts, tz]);
-  const unassigned = shifts.filter((s) => !s.member);
+  const unassigned = shifts.filter((s) => !s.assignees.length);
   const filled = shifts.length - unassigned.length;
-  const checkedIn = shifts.filter((s) => s.member && isChecked(s)).length;
+  const people = shifts.flatMap((s) => s.assignees);
+  const checkedIn = people.filter(isChecked).length;
+  const dutiesOf = (memberId: string) => shifts.filter((s) => s.assignees.some((a) => a.member.externalId === memberId));
 
-  const toggle = (s: ShiftDTO) => {
-    const next = !isChecked(s);
-    setChecked((c) => ({ ...c, [s.externalId]: next }));
+  const toggle = (a: AssigneeDTO) => {
+    const next = !isChecked(a);
+    setChecked((c) => ({ ...c, [a.externalId]: next }));
     setError(undefined);
     start(async () => {
-      const r = await setCheckIn(pid, s.externalId, next).catch(() => ({ error: "Couldn't save. Check your connection." }));
-      if (r.error) { setChecked((c) => ({ ...c, [s.externalId]: !next })); setError(r.error); }
+      const r = await setCheckIn(pid, a.externalId, next).catch(() => ({ error: "Couldn't save. Check your connection." }));
+      if (r.error) { setChecked((c) => ({ ...c, [a.externalId]: !next })); setError(r.error); }
     });
   };
 
@@ -54,7 +56,7 @@ export function VolunteersView({
         <div>
           <h1 className={`${ui.h1} flex items-center gap-1`}>Volunteers<HelpTip topic="volunteers" /></h1>
           <p className={ui.muted}>
-            {shifts.length} {shifts.length === 1 ? "duty" : "duties"} · {filled} filled · {checkedIn} checked in · {members.length} {members.length === 1 ? "volunteer" : "volunteers"}
+            {shifts.length} {shifts.length === 1 ? "duty" : "duties"} · {filled} filled · {checkedIn}/{people.length} checked in · {members.length} {members.length === 1 ? "volunteer" : "volunteers"}
           </p>
         </div>
         <div className="flex rounded-xl bg-foreground/5 p-1" role="group" aria-label="View">
@@ -76,7 +78,7 @@ export function VolunteersView({
           {canEdit && (
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setDialog({ kind: "shift" })} className={ui.btn}><Plus className="h-4 w-4" /> Add duty</button>
-              <button onClick={() => setDialog({ kind: "member" })} className={ui.btnGhost}><UserPlus className="h-4 w-4" /> Add volunteer</button>
+              <button onClick={() => setDialog({ kind: "member" })} className={ui.btnGhost}><UserPlus className="h-4 w-4" /> Add volunteers</button>
             </div>
           )}
           {shifts.length === 0 && (
@@ -89,50 +91,52 @@ export function VolunteersView({
               <h2 className="font-display text-2xl font-semibold">{day.date ? formatDayLong(day.date) : "No time set"}</h2>
               <p className="mb-2 text-sm text-muted">{canEdit ? "Tap a number to call · Tap the button to check in" : "Tap a number to call"}</p>
               <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-                {day.shifts.map((s) => {
-                  const on = isChecked(s);
-                  return (
-                    <li key={s.externalId} className="grid grid-cols-[4rem_2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-3 sm:grid-cols-[4rem_2.5rem_minmax(0,1fr)_auto]">
-                      <span className="font-display text-lg font-semibold leading-tight text-primary dark:text-foreground">
-                        {s.startAt ? formatTime(s.startAt, tz) : "–"}
-                        {s.endAt && <span className="block font-sans text-xs font-normal text-muted">to {formatTime(s.endAt, tz)}</span>}
-                      </span>
-                      {s.member ? (
-                        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold ${avatarClass(s.member.externalId)}`}>{initials(s.member.name)}</span>
-                      ) : (
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-line text-muted">?</span>
+                {day.shifts.map((s) => (
+                  <li key={s.externalId} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] gap-x-3 gap-y-2 p-3">
+                    <span className="font-display text-lg font-semibold leading-tight text-primary dark:text-foreground">
+                      {s.startAt ? formatTime(s.startAt, tz) : "–"}
+                      {s.endAt && <span className="block font-sans text-xs font-normal text-muted">to {formatTime(s.endAt, tz)}</span>}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bold">{s.duty}{s.assignees.length > 1 && <span className="ml-1 text-sm font-normal text-muted">· {s.assignees.length} people</span>}</p>
+                      {s.location && <p className="inline-flex items-center gap-1 text-sm text-muted"><MapPin className="h-3.5 w-3.5" />{s.location}</p>}
+                    </div>
+                    <div className="flex items-start gap-1">
+                      {!s.assignees.length && canEdit && <button onClick={() => setDialog({ kind: "shift", shift: s })} className={`${ui.btnGhost} min-h-10 px-3 py-1.5 text-sm`}>Assign</button>}
+                      {canEdit && (
+                        <button onClick={() => setDialog({ kind: "shift", shift: s })} aria-label={`Edit ${s.duty}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-foreground/5">
+                          <Pencil className="h-4 w-4" />
+                        </button>
                       )}
-                      <div className="min-w-0">
-                        <p>
-                          {s.member ? <b>{s.member.name}</b> : <b className="text-accent">Unassigned</b>} · {s.duty}
-                          {clashes.has(s.externalId) && (
-                            <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 text-xs"><AlertTriangle className="h-3 w-3" /> Double-booked</span>
-                          )}
-                        </p>
-                        <p className="flex flex-wrap gap-x-3 text-sm text-muted">
-                          {s.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{s.location}</span>}
-                          {s.member?.phone && (
-                            <a href={telHref(s.member.phone)} className="inline-flex min-h-8 items-center gap-1 text-accent"><Phone className="h-3.5 w-3.5" />{s.member.phone}</a>
-                          )}
-                        </p>
-                      </div>
-                      <div className="col-start-3 flex flex-wrap items-center gap-1 sm:col-start-4 sm:justify-end">
-                        {s.member && (canEdit ? (
-                          <button onClick={() => toggle(s)} aria-pressed={on}
-                            className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-line"}`}>
-                            {on ? <><Check className="h-4 w-4" /> Checked in</> : "Check in"}
-                          </button>
-                        ) : on && <span className="rounded-full bg-primary/10 px-3 py-1 text-sm">✓ Checked in</span>)}
-                        {!s.member && canEdit && <button onClick={() => setDialog({ kind: "shift", shift: s })} className={`${ui.btnGhost} min-h-10 px-3 py-1.5 text-sm`}>Assign</button>}
-                        {canEdit && (
-                          <button onClick={() => setDialog({ kind: "shift", shift: s })} aria-label={`Edit ${s.duty}`} className="flex h-10 w-10 items-center justify-center rounded-lg text-muted hover:bg-foreground/5">
-                            <Pencil className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
+                    </div>
+                    <ul className="col-span-3 space-y-1.5 sm:col-span-2 sm:col-start-2">
+                      {s.assignees.length === 0 && <li className="text-sm font-bold text-accent">Unassigned</li>}
+                      {s.assignees.map((a) => {
+                        const on = isChecked(a);
+                        return (
+                          <li key={a.externalId} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold ${avatarClass(a.member.externalId)}`}>{initials(a.member.name)}</span>
+                            <span className="min-w-0 flex-1">
+                              <b className="font-medium">{a.member.name}</b>
+                              {clashes.has(`${s.externalId}|${a.member.externalId}`) && (
+                                <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 text-xs"><AlertTriangle className="h-3 w-3" /> Double-booked</span>
+                              )}
+                              {a.member.phone && (
+                                <a href={telHref(a.member.phone)} className="ml-2 inline-flex min-h-8 items-center gap-1 text-sm text-accent"><Phone className="h-3.5 w-3.5" />{a.member.phone}</a>
+                              )}
+                            </span>
+                            {canEdit ? (
+                              <button onClick={() => toggle(a)} aria-pressed={on} aria-label={`${on ? "Checked in" : "Check in"}: ${a.member.name}`}
+                                className={`inline-flex min-h-10 items-center gap-1 rounded-full border px-3 text-sm ${on ? "border-primary bg-primary text-primary-foreground" : "border-line"}`}>
+                                {on ? <><Check className="h-4 w-4" /> Checked in</> : "Check in"}
+                              </button>
+                            ) : on && <span className="rounded-full bg-primary/10 px-3 py-1 text-sm">✓ Checked in</span>}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                ))}
               </ul>
             </section>
           ))}
@@ -140,22 +144,23 @@ export function VolunteersView({
       ) : (
         <>
           {canEdit && (
-            <button onClick={() => setDialog({ kind: "member" })} className={ui.btn}><UserPlus className="h-4 w-4" /> Add volunteer</button>
+            <button onClick={() => setDialog({ kind: "member" })} className={ui.btn}><UserPlus className="h-4 w-4" /> Add volunteers</button>
           )}
           {members.length === 0 ? (
             <div className={`${ui.card} py-10 text-center text-muted`}>No volunteers yet. Add the friends and family helping on the day.</div>
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
               {members.map((m) => {
-                const mine = shifts.filter((s) => s.member?.externalId === m.externalId);
+                const mine = dutiesOf(m.externalId);
                 return (
                   <li key={m.externalId} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 p-3 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto]">
                     <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold ${avatarClass(m.externalId)}`}>{initials(m.name)}</span>
                     <div className="min-w-0">
                       <p><b>{m.name}</b>{m.role && <span className="text-muted"> · {m.role}</span>}</p>
+                      {m.notes && <p className="text-xs text-muted">{m.notes}</p>}
                       <p className="text-sm text-muted">
                         {mine.length ? mine.map((s) => s.duty + (s.startAt ? ` ${formatTime(s.startAt, tz)}` : "")).join(", ") : "No duties yet"}
-                        {mine.some((s) => clashes.has(s.externalId)) && <span className="ml-1 text-accent">· double-booked</span>}
+                        {mine.some((s) => clashes.has(`${s.externalId}|${m.externalId}`)) && <span className="ml-1 text-accent">· double-booked</span>}
                       </p>
                     </div>
                     <div className="col-start-2 flex flex-wrap items-center gap-1 sm:col-start-3">
@@ -178,7 +183,7 @@ export function VolunteersView({
 
       {dialog?.kind === "shift" && <ShiftDialog pid={pid} shift={dialog.shift} members={members} tz={tz} defaultDate={weddingDate} onClose={close} />}
       {dialog?.kind === "member" && (
-        <MemberDialog pid={pid} member={dialog.member} dutyCount={dialog.member ? shifts.filter((s) => s.member?.externalId === dialog.member!.externalId).length : 0} onClose={close} />
+        <MemberDialog pid={pid} member={dialog.member} members={members} dutyCount={dialog.member ? dutiesOf(dialog.member.externalId).length : 0} onClose={close} />
       )}
     </div>
   );

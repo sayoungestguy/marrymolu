@@ -1,5 +1,6 @@
 "use client";
 
+import { DateField } from "@/components/shared/DateField";
 import { HelpTip } from "@/components/shared/HelpTip";
 import { Baby, Church } from "lucide-react";
 import { useActionState, useState } from "react";
@@ -29,7 +30,7 @@ export function ProjectForm({ action, project, submitLabel }: { action: Action; 
       </div>
       <div>
         <label className={ui.label} htmlFor="weddingDate">Wedding date</label>
-        <input id="weddingDate" name="weddingDate" type="date" defaultValue={project?.weddingDate ?? ""} className={ui.input} />
+        <DateField id="weddingDate" name="weddingDate" defaultValue={project?.weddingDate ?? ""} label="Wedding date" />
       </div>
       <div>
         <label className={ui.label} htmlFor="venue">Banquet venue</label>

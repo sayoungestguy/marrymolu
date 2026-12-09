@@ -3,22 +3,25 @@ import { utcToZoned } from "@/lib/timezone";
 
 const HOUR = 3_600_000;
 
-/** Shift ids whose volunteer is double-booked (overlapping times). A duty without an end counts as 1 hour. */
+/** Shift ids where someone is double-booked (overlapping times). A duty without an end counts as 1 hour. */
 export function findOverlaps(shifts: ShiftDTO[]): Set<string> {
+  return new Set([...findClashes(shifts)].map((k) => k.split("|")[0]));
+}
+
+/** "shiftId|memberId" for every volunteer who is on two overlapping duties. */
+export function findClashes(shifts: ShiftDTO[]): Set<string> {
   const clashes = new Set<string>();
   const timed = shifts
-    .filter((s) => s.member && s.startAt)
+    .filter((s) => s.assignees.length && s.startAt)
     .map((s) => {
       const start = Date.parse(s.startAt!);
-      return { s, start, end: s.endAt ? Date.parse(s.endAt) : start + HOUR };
+      return { s, start, end: s.endAt ? Date.parse(s.endAt) : start + HOUR, ids: new Set(s.assignees.map((a) => a.member.externalId)) };
     });
   for (let i = 0; i < timed.length; i++) {
     for (let j = i + 1; j < timed.length; j++) {
       const a = timed[i], b = timed[j];
-      if (a.s.member!.externalId === b.s.member!.externalId && a.start < b.end && b.start < a.end) {
-        clashes.add(a.s.externalId);
-        clashes.add(b.s.externalId);
-      }
+      if (!(a.start < b.end && b.start < a.end)) continue;
+      for (const m of a.ids) if (b.ids.has(m)) { clashes.add(`${a.s.externalId}|${m}`); clashes.add(`${b.s.externalId}|${m}`); }
     }
   }
   return clashes;
