@@ -7,10 +7,11 @@ import type { LocationDTO } from "../types";
 import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function LocationDialog({ pid, location, onClose }: { pid: string; location?: LocationDTO; onClose: () => void }) {
   const action = location ? updateLocation.bind(null, pid, location.externalId) : createLocation.bind(null, pid);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [busy, start] = useTransition();
   useEffect(() => {
     if (state?.message) onClose();
@@ -37,7 +38,7 @@ export function LocationDialog({ pid, location, onClose }: { pid: string; locati
         <label className="sm:col-span-2"><span className={ui.label}>Notes</span>
           <textarea name="notes" rows={3} defaultValue={location?.notes ?? ""} placeholder="Best light, booking fee, parking, outfit change…" className={ui.input} /></label>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : location ? "Save location" : "Add location"}</button>
+          <SubmitButton className={ui.btn} pendingLabel="Saving…">{location ? "Save location" : "Add location"}</SubmitButton>
           {location && (
             <button type="button" disabled={busy} className={`${ui.btnDanger} ml-auto`}
               onClick={() => confirm(`Delete ${location.name} and its photos?`) && start(async () => { await deleteLocation(pid, location.externalId); onClose(); })}>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Spinner } from "@/components/shared/Spinner";
+
 import { HelpTip } from "@/components/shared/HelpTip";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
@@ -66,7 +68,7 @@ function ImportTasksDialog({ projectExternalId, onClose }: { projectExternalId: 
   const done = result && !result.error;
 
   return (
-    <Modal title="Import tasks" onClose={onClose}>
+    <Modal title="Import tasks" confirmDiscard={!(result && !result.error)} onClose={onClose}>
       <p className={`${ui.muted} mb-4 text-sm`}><HelpTip topic="taskImport" className="float-right -mr-2 -mt-2" />Bring tasks over from Excel or Google Sheets. Start from the template so the columns line up.</p>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -131,7 +133,7 @@ function ImportTasksDialog({ projectExternalId, onClose }: { projectExternalId: 
               </label>
               {result?.error && <p className="text-sm text-danger" role="alert">{result.error}</p>}
               <button type="button" disabled={!rows.length || pending} onClick={onImport} className={`${ui.btn} w-full`}>
-                {pending ? "Importing…" : `Import ${rows.length} task${rows.length === 1 ? "" : "s"}`}
+                {pending && <Spinner />}{pending ? "Importing…" : `Import ${rows.length} task${rows.length === 1 ? "" : "s"}`}
               </button>
             </div>
           )}

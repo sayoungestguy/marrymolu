@@ -1,7 +1,8 @@
 "use client";
 
 import { Info, X } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { HELP, type HelpTopic } from "@/lib/help";
 
 const SEEN_KEY = "mml-help-seen";
@@ -17,7 +18,7 @@ export function HelpTip({ topic, className = "" }: { topic: HelpTopic; className
   const tip = HELP[topic];
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(true); // assume seen until we can read storage (avoids hydration mismatch)
-  const [alignRight, setAlignRight] = useState(false);
+  const [pos, setPos] = useState<React.CSSProperties | null>(null);
   const wrap = useRef<HTMLSpanElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -26,9 +27,7 @@ export function HelpTip({ topic, className = "" }: { topic: HelpTopic; className
 
   const close = useCallback(() => setOpen(false), []);
   const show = () => {
-    // Flip to the left if the card would run off the right edge.
-    const r = wrap.current?.getBoundingClientRect();
-    setAlignRight(Boolean(r && r.left + 320 > window.innerWidth - 8));
+    setPos(null);
     setOpen(true);
     if (!seen) {
       setSeen(true);
@@ -36,15 +35,42 @@ export function HelpTip({ topic, className = "" }: { topic: HelpTopic; className
     }
   };
 
+  // Phones (< 640px) get a bottom sheet. Larger screens get a card placed next to the button,
+  // kept fully inside the viewport (flips above when there's no room below; scrolls if still too tall).
+  const place = useCallback(() => {
+    const btn = wrap.current?.getBoundingClientRect();
+    const el = card.current;
+    if (!btn || !el || window.innerWidth < 640) { setPos(null); return; }
+    const m = 8, vw = window.innerWidth, vh = window.innerHeight;
+    const width = Math.min(320, vw - m * 2);
+    const left = Math.min(Math.max(m, btn.left), vw - width - m);
+    const h = el.offsetHeight;
+    const below = vh - btn.bottom - m, above = btn.top - m;
+    const top = h <= below || below >= above ? btn.bottom + 4 : Math.max(m, btn.top - 4 - Math.min(h, above));
+    setPos({ top, left, width, maxHeight: Math.max(below, above) - 4 });
+  }, []);
+
+  useLayoutEffect(() => { if (open) place(); }, [open, place]);
+
   useEffect(() => {
     if (!open) return;
     card.current?.focus();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    const onDown = (e: PointerEvent) => !wrap.current?.contains(e.target as Node) && close();
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!wrap.current?.contains(t) && !card.current?.contains(t)) close();
+    };
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
-    return () => { window.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
-  }, [open, close]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, close, place]);
 
   return (
     <span ref={wrap} className={`relative inline-flex align-middle print:hidden ${className}`}>
@@ -64,7 +90,7 @@ export function HelpTip({ topic, className = "" }: { topic: HelpTopic; className
           </span>
         )}
       </button>
-      {open && (
+      {open && createPortal(
         <>
           <span className="fixed inset-0 z-40 bg-black/30 sm:hidden" aria-hidden />
           <div
@@ -73,8 +99,10 @@ export function HelpTip({ topic, className = "" }: { topic: HelpTopic; className
             role="dialog"
             aria-label={tip.title}
             tabIndex={-1}
-            className={`fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border border-line bg-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] font-sans text-base font-normal not-italic text-foreground shadow-xl outline-none
-              sm:absolute sm:inset-x-auto sm:bottom-auto sm:top-full sm:mt-1 sm:w-80 sm:rounded-xl sm:p-4 ${alignRight ? "sm:right-0" : "sm:left-0"}`}
+            style={pos ?? undefined}
+            className={`fixed z-50 overflow-y-auto overscroll-contain border border-line bg-surface font-sans text-base font-normal not-italic text-foreground shadow-xl outline-none ${
+              pos ? "rounded-xl p-4" : "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-2xl p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+            }`}
           >
             <div className="mb-2 flex items-start gap-2 border-l-4 border-accent pl-3">
               <p className="flex-1 font-display text-xl font-semibold leading-tight">{tip.title}</p>
@@ -97,7 +125,8 @@ export function HelpTip({ topic, className = "" }: { topic: HelpTopic; className
               Got it
             </button>
           </div>
-        </>
+        </>,
+        document.body,
       )}
     </span>
   );

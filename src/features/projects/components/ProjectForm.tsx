@@ -8,11 +8,12 @@ import type { ActionState } from "@/lib/action-state";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { COMMON_TIME_ZONES } from "@/lib/timezone";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 
 export function ProjectForm({ action, project, submitLabel }: { action: Action; project?: ProjectDTO; submitLabel: string }) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [hasChurch, setHasChurch] = useState(Boolean(project?.church));
   return (
     <form action={formAction} className="grid gap-4 sm:grid-cols-2">
@@ -69,7 +70,7 @@ export function ProjectForm({ action, project, submitLabel }: { action: Action; 
         )}
       </fieldset>
       <div className="sm:col-span-2">
-        <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : submitLabel}</button>
+        <SubmitButton className={ui.btn} pendingLabel="Saving…">{submitLabel}</SubmitButton>
       </div>
     </form>
   );

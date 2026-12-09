@@ -8,6 +8,7 @@ import { Modal } from "@/components/shared/Modal";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { utcToZoned } from "@/lib/timezone";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 function useCloseOnSuccess(state: { message?: string } | undefined, onClose: () => void) {
   useEffect(() => {
@@ -19,7 +20,7 @@ export function ShiftDialog({
   pid, shift, members, tz, defaultDate, onClose,
 }: { pid: string; shift?: ShiftDTO; members: MemberDTO[]; tz: string; defaultDate: string | null; onClose: () => void }) {
   const action = shift ? updateShift.bind(null, pid, shift.externalId) : createShift.bind(null, pid);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [busy, start] = useTransition();
   useCloseOnSuccess(state, onClose);
   const s = shift?.startAt ? utcToZoned(shift.startAt, tz) : null;
@@ -44,7 +45,7 @@ export function ShiftDialog({
           <input name="location" defaultValue={shift?.location ?? ""} placeholder="e.g. Ballroom foyer" className={ui.input} /></label>
         <p className="text-xs text-muted sm:col-span-2">Times are in {tz.replace(/_/g, " ")} (change in Settings).</p>
         <div className="flex flex-wrap gap-2 sm:col-span-2">
-          <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : shift ? "Save duty" : "Add duty"}</button>
+          <SubmitButton className={ui.btn} pendingLabel="Saving…">{shift ? "Save duty" : "Add duty"}</SubmitButton>
           {shift && (
             <button type="button" disabled={busy} className={`${ui.btnDanger} ml-auto`}
               onClick={() => confirm(`Delete the duty "${shift.duty}"?`) && start(async () => { await deleteShift(pid, shift.externalId); onClose(); })}>
@@ -59,7 +60,7 @@ export function ShiftDialog({
 
 export function MemberDialog({ pid, member, dutyCount, onClose }: { pid: string; member?: MemberDTO; dutyCount: number; onClose: () => void }) {
   const action = member ? updateMember.bind(null, pid, member.externalId) : createMember.bind(null, pid);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [busy, start] = useTransition();
   useCloseOnSuccess(state, onClose);
 
@@ -73,7 +74,7 @@ export function MemberDialog({ pid, member, dutyCount, onClose }: { pid: string;
         <label><span className={ui.label}>Role</span>
           <input name="role" defaultValue={member?.role ?? ""} placeholder="e.g. Best man, Usher lead, Cousin" className={ui.input} /></label>
         <div className="flex flex-wrap gap-2">
-          <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : member ? "Save volunteer" : "Add volunteer"}</button>
+          <SubmitButton className={ui.btn} pendingLabel="Saving…">{member ? "Save volunteer" : "Add volunteer"}</SubmitButton>
           {member && (
             <button type="button" disabled={busy} className={`${ui.btnDanger} ml-auto`}
               onClick={() =>

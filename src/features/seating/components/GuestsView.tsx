@@ -290,7 +290,7 @@ export function GuestsView({
       </section>
 
       {confirmDelete && (
-        <Modal title="Delete guests" onClose={() => { setConfirmDelete(false); setTyped(""); }}>
+        <Modal title="Delete guests" confirmDiscard={false} onClose={() => { setConfirmDelete(false); setTyped(""); }}>
           <p className="mb-1 font-display text-2xl">Delete {deletingAll ? `all ${selected.size}` : selected.size} guest{selected.size === 1 ? "" : "s"}?</p>
           <p className="mb-4 text-sm text-muted">
             Their seats and any keep-together / keep-apart rules are removed too. Tables stay. This can’t be undone, so download the list first if you might need it.

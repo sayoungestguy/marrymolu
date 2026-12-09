@@ -15,6 +15,7 @@ Status: **Backlog** · **In progress** · **Done**  |  Priority: **P1** must · 
 | CORE-08 | As a viewer, I want a read-only view, so that I can follow along without breaking anything. | Edit controls hidden; DB rejects writes | P1 | Done |
 | CORE-08 | As an editor, I want to add an optional church ceremony to the project. | Toggle in project settings; church name, address, start time; shown on the dashboard | P1 | Done |
 | CORE-09 | As a new member, I want short in-app help. | ⓘ popovers on each page and key controls; unread dot until opened once | P2 | Done |
+| CORE-10 | As a user, I want clear feedback when saving and leaving. | Spinner + disabled save buttons while saving; log-out button highlights and presses in, spins while signing out; closing a modal with unsaved changes asks Discard / Keep editing; help popovers fit on phones (scrollable sheet, kept in viewport) | P1 | Done |
 
 ## Dashboard
 | ID | Story | Acceptance criteria | Priority | Status |

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/shared/SubmitButton";
 import { HelpTip } from "@/components/shared/HelpTip";
 import { CopyButton } from "@/components/shared/CopyButton";
 import { changeMemberRole, deleteProject, removeMember, revokeInvite, updateProject } from "@/features/projects/actions";
@@ -75,10 +76,10 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
                         <option value="editor">Editor</option>
                         <option value="viewer">Viewer</option>
                       </select>
-                      <button className={ui.btnGhost}>Save</button>
+                      <SubmitButton className={ui.btnGhost} pendingLabel="Saving…">Save</SubmitButton>
                     </form>
                     <form action={removeMember.bind(null, projectId, m.externalId)}>
-                      <button className={ui.btnDanger}>Remove</button>
+                      <SubmitButton className={ui.btnDanger} pendingLabel="Removing…">Remove</SubmitButton>
                     </form>
                   </>
                 ) : (
@@ -100,7 +101,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
                     <span className="min-w-0 flex-1 truncate">{i.email} · <span className="capitalize">{i.role}</span> · expires {formatDate(i.expiresAt.slice(0, 10))}</span>
                     <CopyButton value={`${site}/invite/${i.token}`} />
                     <form action={revokeInvite.bind(null, projectId, i.externalId)}>
-                      <button className={ui.btnDanger}>Revoke</button>
+                      <SubmitButton className={ui.btnDanger} pendingLabel="Revoking…">Revoke</SubmitButton>
                     </form>
                   </li>
                 ))}
@@ -118,7 +119,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ proje
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" required className="h-5 w-5 accent-danger" /> I understand this can&rsquo;t be undone
             </label>
-            <button className={`${ui.btnDanger} border border-danger/30`}>Delete project</button>
+            <SubmitButton className={`${ui.btnDanger} border border-danger/30`} pendingLabel="Deleting…">Delete project</SubmitButton>
           </form>
         </section>
       )}

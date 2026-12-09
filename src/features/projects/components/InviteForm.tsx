@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { createInvite } from "../actions";
 import { FormMessage } from "@/features/auth/components/FormMessage";
 import { ui } from "@/lib/ui";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function InviteForm({ projectExternalId }: { projectExternalId: string }) {
-  const [state, action, pending] = useActionState(createInvite.bind(null, projectExternalId), undefined);
+  const [state, action] = useActionState(createInvite.bind(null, projectExternalId), undefined);
   return (
     <form action={action} className="space-y-3">
       <FormMessage state={state} />
@@ -16,7 +17,7 @@ export function InviteForm({ projectExternalId }: { projectExternalId: string })
           <option value="viewer">Viewer</option>
           <option value="editor">Editor</option>
         </select>
-        <button disabled={pending} className={ui.btn}>Invite</button>
+        <SubmitButton className={ui.btn}>Invite</SubmitButton>
       </div>
     </form>
   );

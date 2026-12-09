@@ -1,6 +1,6 @@
-import { CalendarHeart, LogOut } from "lucide-react";
+import { CalendarHeart } from "lucide-react";
 import Link from "next/link";
-import { signOut } from "@/features/auth/actions";
+import { LogoutButton } from "@/components/shared/LogoutButton";
 import { createProject } from "@/features/projects/actions";
 import { ProjectForm } from "@/features/projects/components/ProjectForm";
 import { getCurrentUser } from "@/features/projects/context";
@@ -17,9 +17,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     <main className="mx-auto max-w-3xl space-y-8 p-4 md:p-8">
       <header className="flex items-center justify-between">
         <h1 className="text-4xl font-display font-medium italic text-primary dark:text-foreground">MarryMoLu</h1>
-        <form action={signOut}>
-          <button className={ui.btnGhost} title="Log out"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">Log out</span></button>
-        </form>
+        <LogoutButton variant="header" />
       </header>
 
       <section>

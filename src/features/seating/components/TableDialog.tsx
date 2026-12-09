@@ -9,6 +9,7 @@ import { ui } from "@/lib/ui";
 import { createNumberedTables, createTable, deleteTable, updateTable } from "../actions";
 import { MAX_NUMBERED_TABLES, missingNumberedTables, nextTableNumber } from "../floorplan";
 import type { TableDTO } from "../types";
+import { SubmitButton } from "@/components/shared/SubmitButton";
 
 export function TableDialog({
   projectExternalId, table, existingNames, onClose,
@@ -41,7 +42,7 @@ export function TableDialog({
 
 function OneTable({ projectExternalId, table, nextName, onClose }: { projectExternalId: string; table?: TableDTO; nextName: string; onClose: () => void }) {
   const action = table ? updateTable.bind(null, projectExternalId, table.externalId) : createTable.bind(null, projectExternalId);
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction] = useActionState(action, undefined);
   const [busy, start] = useTransition();
   useEffect(() => {
     if (state?.message) onClose();
@@ -56,7 +57,7 @@ function OneTable({ projectExternalId, table, nextName, onClose }: { projectExte
         <input name="capacity" type="number" min={1} max={50} required defaultValue={table?.capacity ?? 10} inputMode="numeric" className={ui.input} /></label>
       <ShapeSelect defaultValue={table?.shape} />
       <div className="flex flex-wrap gap-2 sm:col-span-2">
-        <button disabled={pending} className={ui.btn}>{pending ? "Saving…" : table ? "Save table" : "Add table"}</button>
+        <SubmitButton className={ui.btn} pendingLabel="Saving…">{table ? "Save table" : "Add table"}</SubmitButton>
         {table && (
           <button
             type="button"
@@ -73,7 +74,7 @@ function OneTable({ projectExternalId, table, nextName, onClose }: { projectExte
 }
 
 function ManyTables({ projectExternalId, existingNames, next, onClose }: { projectExternalId: string; existingNames: string[]; next: number; onClose: () => void }) {
-  const [state, formAction, pending] = useActionState(createNumberedTables.bind(null, projectExternalId), undefined);
+  const [state, formAction] = useActionState(createNumberedTables.bind(null, projectExternalId), undefined);
   const [count, setCount] = useState(10);
   const [startAt, setStartAt] = useState(next);
   useEffect(() => {
@@ -99,9 +100,9 @@ function ManyTables({ projectExternalId, existingNames, next, onClose }: { proje
           : toCreate.length === 0 ? `Table ${startAt}${count > 1 ? ` – Table ${startAt + count - 1}` : ""} already exist${count > 1 ? "" : "s"}.`
           : <>Creates <b>Table {startAt}{count > 1 && <> – Table {startAt + count - 1}</>}</b>{skipped > 0 && <> ({skipped} already exist{skipped === 1 ? "s" : ""}, will be skipped)</>}.</>}
       </p>
-      <button disabled={pending || toCreate.length === 0} className={`${ui.btn} sm:col-span-2`}>
-        {pending ? "Creating…" : `Add ${toCreate.length} table${toCreate.length === 1 ? "" : "s"}`}
-      </button>
+      <SubmitButton disabled={toCreate.length === 0} className={`${ui.btn} sm:col-span-2`} pendingLabel="Creating…">
+        {`Add ${toCreate.length} table${toCreate.length === 1 ? "" : "s"}`}
+      </SubmitButton>
     </form>
   );
 }

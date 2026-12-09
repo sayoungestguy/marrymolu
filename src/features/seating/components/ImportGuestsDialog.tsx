@@ -1,5 +1,7 @@
 "use client";
 
+import { Spinner } from "@/components/shared/Spinner";
+
 import { HelpTip } from "@/components/shared/HelpTip";
 import { Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -69,7 +71,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
   return (
-    <Modal title="Import guests" onClose={onClose}>
+    <Modal title="Import guests" confirmDiscard={!(result && !result.error)} onClose={onClose}>
       <p className={`${ui.muted} mb-4 text-sm`}>
         <HelpTip topic="guestImport" className="float-right -mr-2 -mt-2" />
         Bring your guest list over from Excel or Google Sheets. Start from the template; a Table column seats banquet guests straight away, and an Event column (Church, Banquet or Both) says who comes to what.
@@ -144,7 +146,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
               </label>
               {result?.error && <p className="text-sm text-danger" role="alert">{result.error}</p>}
               <button type="button" disabled={!rows.length || pending} onClick={onImport} className={`${ui.btn} w-full`}>
-                {pending ? "Importing…" : `Import ${plural(rows.length, "guest")}`}
+                {pending && <Spinner />}{pending ? "Importing…" : `Import ${plural(rows.length, "guest")}`}
               </button>
             </div>
           )}
