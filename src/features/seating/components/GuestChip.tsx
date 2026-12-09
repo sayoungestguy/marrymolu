@@ -34,6 +34,12 @@ export function GuestChip({
       >
         <span className="truncate">{guest.name}</span>
         {guest.dietary && <span title={guest.dietary} className="shrink-0 text-xs text-muted">🍽</span>}
+        {guest.isYoungChild && <span title="Young child" className="shrink-0 text-xs">👶</span>}
+        {guest.banquetPriority && (
+          <span title={`Banquet priority ${guest.banquetPriority}`} className={`shrink-0 rounded px-1 text-[10px] font-bold leading-4 ${guest.banquetPriority === "A" ? "bg-primary text-primary-foreground" : guest.banquetPriority === "B" ? "bg-blush text-accent" : "bg-foreground/10 text-muted"}`}>
+            {guest.banquetPriority}
+          </span>
+        )}
         {!compact && label && <span className="ml-auto shrink-0 truncate text-xs text-muted">{label}</span>}
         {!compact && guest.rsvp !== "attending" && (
           <span className={`shrink-0 rounded-full px-1.5 text-[11px] ${guest.rsvp === "declined" ? "bg-danger/10 text-danger" : "bg-gold/20"}`}>

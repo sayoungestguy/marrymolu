@@ -1,5 +1,6 @@
 import { cellText as text, normaliseHeader } from "@/lib/spreadsheet";
-import type { GuestEvents, Rsvp, Side } from "./types";
+import { parsePriority } from "./headcount";
+import type { GuestEvents, Priority, Rsvp, Side } from "./types";
 
 export const MAX_GUEST_ROWS = 1000;
 
@@ -14,13 +15,16 @@ export type GuestImportRow = {
   events: GuestEvents;
   plusOneOf: string | null; // a guest's name
   table: string | null; // a table's name
+  churchPriority: Priority | null;
+  banquetPriority: Priority | null;
+  isYoungChild: boolean;
 };
 export type GuestImportError = { line: number; message: string };
 
-type Field = Exclude<keyof GuestImportRow, "line">;
+type Field = Exclude<keyof GuestImportRow, "line"> | "inviteChurch" | "inviteBanquet";
 const ALIASES: Record<string, Field> = {
-  name: "name", guest: "name", "guest name": "name", "full name": "name",
-  side: "side", "bride or groom": "side",
+  name: "name", guest: "name", "guest name": "name", "full name": "name", "potential guest name": "name",
+  side: "side", "bride or groom": "side", inviter: "side", "invited by": "side",
   relationship: "relationship", relation: "relationship", "family friend": "relationship", category: "relationship",
   group: "groupLabel", "group label": "groupLabel", household: "groupLabel", family: "groupLabel",
   dietary: "dietary", diet: "dietary", "dietary requirements": "dietary", allergies: "dietary",
@@ -28,7 +32,19 @@ const ALIASES: Record<string, Field> = {
   event: "events", events: "events", "invited to": "events", ceremony: "events", "church banquet": "events", "church or banquet": "events",
   "plus one of": "plusOneOf", "plus one": "plusOneOf", "partner of": "plusOneOf", "guest of": "plusOneOf",
   table: "table", "table name": "table", "table no": "table", "table number": "table",
+  "church priority": "churchPriority", "banquet priority": "banquetPriority",
+  child: "isYoungChild", "young child": "isYoungChild", kid: "isYoungChild", "child under age": "isYoungChild", "baby seat": "isYoungChild",
+  "invite to church": "inviteChurch", church: "inviteChurch", "invite to banquet": "inviteBanquet", banquet: "inviteBanquet",
 };
+
+/** "Yes", "Yes Church", "Y", "true" -> true; "No Banquet", "No" -> false; blank -> undefined. Unknown -> null. */
+export function parseYesNo(v: unknown): boolean | undefined | null {
+  const s = normaliseHeader(v);
+  if (!s) return undefined;
+  if (/^(yes|y|true|1|x|✓)\b/.test(s)) return true;
+  if (/^(no|n|false|0)\b/.test(s)) return false;
+  return null;
+}
 
 export function parseSide(v: unknown): Side | undefined {
   const s = normaliseHeader(v);
@@ -90,7 +106,18 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
     const name = get(r, "name").replace(/\s+/g, " ");
     const side = parseSide(get(r, "side"));
     const rsvp = parseRsvp(get(r, "rsvp"));
-    const events = parseEvents(get(r, "events"));
+    let events = parseEvents(get(r, "events"));
+    // Separate "Invite to Church" / "Invite to Banquet" yes/no columns (as in many planning sheets).
+    const inC = parseYesNo(get(r, "inviteChurch")), inB = parseYesNo(get(r, "inviteBanquet"));
+    if (!get(r, "events") && (inC !== undefined || inB !== undefined)) {
+      const church = inC === true;
+      const banquet = inB === undefined ? !church : inB === true;
+      events = inC === null || inB === null || (!church && !banquet) ? undefined : church && banquet ? "both" : church ? "church" : "banquet";
+    }
+    const churchPriority = parsePriority(get(r, "churchPriority"));
+    const banquetPriority = parsePriority(get(r, "banquetPriority"));
+    const childCell = get(r, "isYoungChild");
+    const isYoungChild = parseYesNo(childCell) === true || /baby|child|kid/i.test(get(r, "banquetPriority") + " " + get(r, "churchPriority"));
     const plusOneOf = get(r, "plusOneOf");
     const tableName = get(r, "table");
     const relationship = get(r, "relationship");
@@ -98,7 +125,11 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
       !name && "missing name",
       name.length > 100 && "name is longer than 100 characters",
       side === undefined && `unknown side "${get(r, "side")}" (use Bride, Groom or Both)`,
-      events === undefined && `unknown event "${get(r, "events")}" (use Church, Banquet or Both)`,
+      events === undefined && (get(r, "events")
+        ? `unknown event "${get(r, "events")}" (use Church, Banquet or Both)`
+        : "not invited to church or banquet (check the Invite columns)"),
+      churchPriority === undefined && `unknown church priority "${get(r, "churchPriority")}" (use A, B or C)`,
+      banquetPriority === undefined && `unknown banquet priority "${get(r, "banquetPriority")}" (use A, B or C)`,
       rsvp === undefined && `unknown RSVP "${get(r, "rsvp")}" (use Attending, Pending or Declined)`,
       plusOneOf && nameKey(plusOneOf) === nameKey(name) && "can't be their own plus-one",
       get(r, "relationship").length > 50 && "relationship is longer than 50 characters",
@@ -117,6 +148,9 @@ export function mapGuestRows(table: unknown[][]): { rows: GuestImportRow[]; erro
       dietary: get(r, "dietary") || null,
       plusOneOf: plusOneOf || null,
       table: tableName ? normaliseTableName(tableName) : null,
+      churchPriority: events === "banquet" ? null : churchPriority!,
+      banquetPriority: events === "church" ? null : banquetPriority!,
+      isYoungChild,
     });
   }
   return { rows, errors, unknownHeaders, duplicates };

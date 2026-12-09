@@ -20,6 +20,9 @@ import { GuestDialog } from "./GuestDialog";
 import { TableCard } from "./TableCard";
 import { TableDialog } from "./TableDialog";
 import { ui } from "@/lib/ui";
+import { fmtSeats, seatLoad, seatWeight } from "../headcount";
+import { PRIORITIES } from "../types";
+import type { KidRule } from "@/features/projects/types";
 
 type Dialog = { kind: "guest"; guest?: GuestDTO } | { kind: "table"; table?: TableDTO } | { kind: "numbered" } | null;
 type Seats = Record<string, string | null>;
@@ -37,9 +40,9 @@ function UnseatedZone({ canEdit, children }: { canEdit: boolean; children: React
 }
 
 export function SeatingBoard({
-  projectExternalId, canEdit, guests, tables, constraints, floorplan = null,
+  projectExternalId, canEdit, guests, tables, constraints, floorplan = null, kidRule = null,
 }: {
-  projectExternalId: string; canEdit: boolean; guests: GuestDTO[]; tables: TableDTO[]; constraints: ConstraintDTO[]; floorplan?: FloorplanDTO | null;
+  projectExternalId: string; canEdit: boolean; guests: GuestDTO[]; tables: TableDTO[]; constraints: ConstraintDTO[]; floorplan?: FloorplanDTO | null; kidRule?: KidRule | null;
 }) {
   const [view, setView] = useState<"plan" | "cards">(floorplan ? "plan" : "cards");
   const hadPlan = Boolean(floorplan);
@@ -62,6 +65,7 @@ export function SeatingBoard({
   const [rel, setRel] = useState("");
   const [rsvp, setRsvp] = useState("active");
   const [showSeated, setShowSeated] = useState(false);
+  const [prio, setPrio] = useState<"" | "A" | "AB" | "B" | "C" | "none">("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -84,6 +88,7 @@ export function SeatingBoard({
     if (!showSeated && g.tableExternalId && tableIds.has(g.tableExternalId)) return false;
     if (side !== "all" && g.side !== side) return false;
     if (rel && g.relationship !== rel) return false;
+    if (prio === "AB" ? !(g.banquetPriority === "A" || g.banquetPriority === "B") : prio === "none" ? g.banquetPriority !== null : prio && g.banquetPriority !== prio) return false;
     if (rsvp === "active" ? g.rsvp === "declined" : rsvp && g.rsvp !== rsvp) return false;
     const needle = q.trim().toLowerCase();
     return !needle || [g.name, g.groupLabel, g.relationship].some((v) => v?.toLowerCase().includes(needle));
@@ -118,7 +123,7 @@ export function SeatingBoard({
 
   const runSuggest = () => {
     setSelected(null);
-    setPreview(suggestSeating(live, tables, constraints));
+    setPreview(suggestSeating(live, tables, constraints, (g) => seatWeight(g, kidRule)));
   };
   const applyPreview = () => {
     if (!preview) return;
@@ -144,6 +149,7 @@ export function SeatingBoard({
           <h1 className={`${ui.h1} flex items-center gap-1`}>Seating<HelpTip topic="seating" /></h1>
           <p className={ui.muted}>
             {seatedCount} of {active.length} guests seated · {tables.length} {tables.length === 1 ? "table" : "tables"}
+            {kidRule && ` · ${fmtSeats(seatLoad(active, kidRule))} seats needed`}
             {pending && " · saving…"}
           </p>
         </div>
@@ -234,6 +240,12 @@ export function SeatingBoard({
               <option value="declined">Declined</option>
               <option value="">All RSVPs</option>
             </select>
+            <select value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)} aria-label="Banquet priority" className={`${ui.input} col-span-2`}>
+              <option value="">Any priority</option>
+              {PRIORITIES.map((p) => <option key={p} value={p}>Priority {p} only</option>)}
+              <option value="AB">Priority A + B</option>
+              <option value="none">Not rated</option>
+            </select>
           </div>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={showSeated} onChange={(e) => setShowSeated(e.target.checked)} className="h-5 w-5 accent-accent" />
@@ -278,6 +290,7 @@ export function SeatingBoard({
             onUnseat={(g) => move(g.externalId, null)}
             onEditTable={(t) => setDialog({ kind: "table", table: t })}
             onSetUpTables={() => setDialog({ kind: "numbered" })}
+            kidRule={kidRule}
           />
         ) : (
         <section className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(200px,1fr))]">
@@ -293,6 +306,7 @@ export function SeatingBoard({
               onEditTable={() => setDialog({ kind: "table", table: t })}
               onEditGuest={(g) => setDialog({ kind: "guest", guest: g })}
               onUnseat={(g) => move(g.externalId, null)}
+              kidRule={kidRule}
             />
           ))}
           {canEdit && (
@@ -321,6 +335,7 @@ export function SeatingBoard({
           guests={guests}
           constraints={constraints}
           relationships={relationships}
+          kidRule={kidRule}
           onClose={closeDialog}
         />
       )}

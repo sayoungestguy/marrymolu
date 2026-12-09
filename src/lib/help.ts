@@ -50,6 +50,14 @@ export const HELP = {
     title: "Plan your photo stops",
     body: "Add each location in the order you'll visit, with time, permit status and reference photos. “Open full route” opens Google Maps with every stop.",
   },
+  priority: {
+    title: "Invitation priority",
+    body: "Rate each guest A (must invite), B (nice to have) or C (if there's room), separately for church and banquet. Untick a level here to see how many guests, seats and tables you'd need without them.",
+  },
+  kidRule: {
+    title: "Kid rule",
+    body: "Hotels often don't charge or seat young children as a full guest. Set the age and how they count, then tick \"Child under X\" on those guests. Seating and the headcount will use your rule.",
+  },
   church: {
     title: "Church ceremony",
     body: "Turn this on if there's a church service before the banquet. You can then mark each guest as coming to the church, the banquet or both on the Guests page.",

@@ -7,10 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { downloadCsv, downloadXlsx } from "@/lib/spreadsheet";
 import { Modal } from "@/components/shared/Modal";
 import { ui } from "@/lib/ui";
-import { deleteGuests, setGuestEvents } from "../actions";
+import { deleteGuests, setGuestEvents, setGuestPriority, setYoungChild } from "../actions";
+import { PriorityPanel } from "./PriorityPanel";
+import type { KidRule } from "@/features/projects/types";
 import { guestListRows } from "../export";
 import { GUEST_WIDTHS } from "../template";
-import { EVENT_LABEL, EVENTS, type ConstraintDTO, type GuestDTO, type GuestEvents, type Rsvp, type Side, type TableDTO } from "../types";
+import { EVENT_LABEL, EVENTS, PRIORITIES, type ConstraintDTO, type GuestDTO, type GuestEvents, type Rsvp, type Side, type TableDTO } from "../types";
 import { GuestDialog } from "./GuestDialog";
 import { ImportGuestsButton } from "./ImportGuestsDialog";
 
@@ -70,10 +72,15 @@ function EventPicker({ value, onChange, label, disabled }: { value: GuestEvents;
   );
 }
 
+const PRIO_TONE = { A: "bg-primary text-primary-foreground", B: "bg-blush text-accent", C: "bg-foreground/10 text-muted" } as const;
+function PrioBadge({ label, p }: { label: string; p: "A" | "B" | "C" }) {
+  return <span className={`rounded px-1.5 text-[11px] font-bold leading-5 ${PRIO_TONE[p]}`} title={`${label} priority ${p}`}>{label} {p}</span>;
+}
+
 export function GuestsView({
-  projectExternalId, canEdit, church, guests, tables, constraints,
+  projectExternalId, canEdit, church, guests, tables, constraints, kidRule = null,
 }: {
-  projectExternalId: string; canEdit: boolean; church: Church; guests: GuestDTO[]; tables: TableDTO[]; constraints: ConstraintDTO[];
+  projectExternalId: string; canEdit: boolean; church: Church; guests: GuestDTO[]; tables: TableDTO[]; constraints: ConstraintDTO[]; kidRule?: KidRule | null;
 }) {
   const hasChurch = Boolean(church);
   // Optimistic events map, re-synced when the server sends fresh data.
@@ -92,6 +99,7 @@ export function GuestsView({
   const [eventFilter, setEventFilter] = useState<EventFilter>("all");
   const [side, setSide] = useState<Side | "all">("all");
   const [rsvp, setRsvp] = useState<Rsvp | "">("");
+  const [prio, setPrio] = useState<"" | "A" | "B" | "C" | "none">("");
 
   const live = useMemo(
     () => guests.filter((g) => !removed.has(g.externalId)).map((g) => ({ ...g, events: events[g.externalId] ?? g.events })),
@@ -105,6 +113,14 @@ export function GuestsView({
     if (eventFilter === "banquet" && !atBanquet(g.events)) return false;
     if (side !== "all" && g.side !== side) return false;
     if (rsvp && g.rsvp !== rsvp) return false;
+    if (prio) {
+      // Match the priority of the event being looked at (either event when showing all).
+      const ps = [
+        eventFilter !== "banquet" && atChurch(g.events) ? g.churchPriority : undefined,
+        eventFilter !== "church" && atBanquet(g.events) ? g.banquetPriority : undefined,
+      ].filter((p) => p !== undefined);
+      if (!ps.some((p) => (prio === "none" ? p === null : p === prio))) return false;
+    }
     const needle = q.trim().toLowerCase();
     return !needle || [g.name, g.groupLabel, g.relationship, g.dietary].some((v) => v?.toLowerCase().includes(needle));
   });
@@ -131,6 +147,14 @@ export function GuestsView({
     },
     [events, projectExternalId],
   );
+
+  const runBulk = (fn: () => Promise<{ error?: string }>) => {
+    setError(undefined);
+    start(async () => {
+      const r = await fn().catch(() => ({ error: OFFLINE }));
+      if (r.error) setError(r.error); else setSelected(new Set());
+    });
+  };
 
   const removeSelected = () => {
     const ids = [...selected];
@@ -194,6 +218,8 @@ export function GuestsView({
         )
       )}
 
+      {live.length > 0 && <PriorityPanel guests={live} kidRule={kidRule} hasChurch={hasChurch} seatsPerTable={tables[0]?.capacity ?? 10} />}
+
       <div className="flex flex-wrap gap-2">
         <label className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -218,6 +244,11 @@ export function GuestsView({
           <option value="pending">Pending</option>
           <option value="declined">Declined</option>
         </select>
+        <select value={prio} onChange={(e) => setPrio(e.target.value as typeof prio)} aria-label="Priority" className={`${ui.input} w-auto`}>
+          <option value="">Any priority</option>
+          {PRIORITIES.map((p) => <option key={p} value={p}>Priority {p}</option>)}
+          <option value="none">Not rated</option>
+        </select>
       </div>
 
       {error && <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">{error}</p>}
@@ -234,6 +265,29 @@ export function GuestsView({
                   {e === "both" ? "Church + banquet" : EVENT_LABEL[e]}
                 </button>
               ))}
+            </>
+          )}
+          <select
+            value=""
+            aria-label="Set priority"
+            onChange={(e) => {
+              const [ev, p] = e.target.value.split(":");
+              if (ev) runBulk(() => setGuestPriority(projectExternalId, [...selected], ev as "church" | "banquet", p || null));
+            }}
+            className={`${ui.input} min-h-9 w-auto py-1 text-sm`}
+          >
+            <option value="">Set priority…</option>
+            {(hasChurch ? (["church", "banquet"] as const) : (["banquet"] as const)).map((ev) => (
+              <optgroup key={ev} label={ev === "church" ? "Church" : "Banquet"}>
+                {PRIORITIES.map((p) => <option key={p} value={`${ev}:${p}`}>{ev === "church" ? "Church" : "Banquet"} {p}</option>)}
+                <option value={`${ev}:`}>Clear {ev} priority</option>
+              </optgroup>
+            ))}
+          </select>
+          {kidRule && (
+            <>
+              <button onClick={() => runBulk(() => setYoungChild(projectExternalId, [...selected], true))} className={`${ui.btnGhost} min-h-9 px-3 py-1 text-sm`}>👶 Under {kidRule.ageLimit}</button>
+              <button onClick={() => runBulk(() => setYoungChild(projectExternalId, [...selected], false))} className={`${ui.btnGhost} min-h-9 px-3 py-1 text-sm`}>Not a child</button>
             </>
           )}
           <button onClick={() => setConfirmDelete(true)} className={`${ui.btnDanger} min-h-9 px-3 py-1 text-sm`}>
@@ -266,6 +320,9 @@ export function GuestsView({
                     {[g.groupLabel || g.relationship, g.dietary].filter(Boolean).map((v) => <span key={v}>{v}</span>)}
                     <span className={RSVP_TONE[g.rsvp]}>{g.rsvp[0].toUpperCase() + g.rsvp.slice(1)}</span>
                     {table && <span>· {table}</span>}
+                    {hasChurch && atChurch(g.events) && g.churchPriority && <PrioBadge label="Church" p={g.churchPriority} />}
+                    {atBanquet(g.events) && g.banquetPriority && <PrioBadge label={hasChurch ? "Banquet" : "Priority"} p={g.banquetPriority} />}
+                    {kidRule && g.isYoungChild && <span title={`Child under ${kidRule.ageLimit}`}>👶 under {kidRule.ageLimit}</span>}
                   </div>
                 </div>
                 {hasChurch && (canEdit ? (
@@ -319,6 +376,7 @@ export function GuestsView({
           relationships={relationships}
           hasChurch={hasChurch}
           defaultEvents={eventFilter === "church" ? "church" : "banquet"}
+          kidRule={kidRule}
           onClose={closeDialog}
         />
       )}

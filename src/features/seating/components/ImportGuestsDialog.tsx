@@ -59,6 +59,7 @@ function ImportGuestsDialog({ projectExternalId, onClose }: { projectExternalId:
         const payload = rows.map((r) => ({
           name: r.name, side: r.side, relationship: r.relationship, groupLabel: r.groupLabel,
           dietary: r.dietary, rsvp: r.rsvp, events: r.events, plusOneOf: r.plusOneOf, table: r.table,
+          churchPriority: r.churchPriority, banquetPriority: r.banquetPriority, isYoungChild: r.isYoungChild,
         }));
         setResult(await importGuests(projectExternalId, payload, skipDup));
       } catch {

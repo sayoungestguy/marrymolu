@@ -14,6 +14,7 @@ export default async function GuestsPage({ params }: { params: Promise<{ project
       guests={guests}
       tables={tables}
       constraints={constraints}
+      kidRule={ctx.project.kidRule}
     />
   );
 }

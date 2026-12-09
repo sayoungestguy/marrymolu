@@ -9,6 +9,9 @@ export const EVENT_LABEL: Record<GuestEvents, string> = { banquet: "Banquet", ch
 export const eventsFrom = (church: boolean, banquet: boolean): GuestEvents => (church && banquet ? "both" : church ? "church" : "banquet");
 export const eventFlags = (e: GuestEvents) => ({ attends_church: e !== "banquet", attends_banquet: e !== "church" });
 
+export type Priority = "A" | "B" | "C";
+export const PRIORITIES = ["A", "B", "C"] as const;
+
 export type GuestDTO = {
   externalId: string;
   name: string;
@@ -20,6 +23,9 @@ export type GuestDTO = {
   rsvp: Rsvp;
   plusOneOf: string | null; // external id of the guest they accompany
   tableExternalId: string | null;
+  churchPriority: Priority | null;
+  banquetPriority: Priority | null;
+  isYoungChild: boolean;
 };
 
 export type TablePosition = { x: number; y: number }; // fractions (0..1) of the floor-plan image
@@ -45,6 +51,9 @@ export function toGuestDTO(r: Row): GuestDTO {
     rsvp: r.rsvp_status,
     plusOneOf: one(r.plus_one)?.external_id ?? null,
     tableExternalId: one(one(r.seating_assignments)?.seating_tables)?.external_id ?? null,
+    churchPriority: r.church_priority ?? null,
+    banquetPriority: r.banquet_priority ?? null,
+    isYoungChild: Boolean(r.is_young_child),
   };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { HelpTip } from "@/components/shared/HelpTip";
-import { Church } from "lucide-react";
+import { Baby, Church } from "lucide-react";
 import { useActionState, useState } from "react";
 import type { ProjectDTO } from "../types";
 import type { ActionState } from "@/lib/action-state";
@@ -15,6 +15,7 @@ type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 export function ProjectForm({ action, project, submitLabel }: { action: Action; project?: ProjectDTO; submitLabel: string }) {
   const [state, formAction] = useActionState(action, undefined);
   const [hasChurch, setHasChurch] = useState(Boolean(project?.church));
+  const [kidRule, setKidRule] = useState(Boolean(project?.kidRule));
   return (
     <form action={formAction} className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2"><FormMessage state={state} /></div>
@@ -65,6 +66,33 @@ export function ProjectForm({ action, project, submitLabel }: { action: Action; 
             <div>
               <label className={ui.label} htmlFor="churchTime">Service starts</label>
               <input id="churchTime" name="churchTime" type="time" defaultValue={project?.church?.time ?? ""} className={ui.input} />
+            </div>
+          </div>
+        )}
+      </fieldset>
+      <fieldset className="rounded-xl border border-line p-4 sm:col-span-2">
+        <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <input type="checkbox" name="kidRuleEnabled" checked={kidRule} onChange={(e) => setKidRule(e.target.checked)} className="h-5 w-5 shrink-0 accent-primary" />
+          <Baby className="h-5 w-5 shrink-0 text-primary dark:text-foreground" />
+          <span>
+            <span className="font-bold">Kid rule</span>
+            <span className="block text-sm text-muted">Use your hotel&rsquo;s rule for young children. Many don&rsquo;t count them as a full seat at the table.</span>
+          </span>
+          <HelpTip topic="kidRule" className="ml-auto self-start" />
+        </label>
+        {kidRule && (
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={ui.label} htmlFor="kidAgeLimit">Children under (years)</label>
+              <input id="kidAgeLimit" name="kidAgeLimit" type="number" inputMode="numeric" min={1} max={17} required defaultValue={project?.kidRule?.ageLimit ?? 6} className={ui.input} />
+            </div>
+            <div>
+              <label className={ui.label} htmlFor="kidSeatWeight">At the table they count as</label>
+              <select id="kidSeatWeight" name="kidSeatWeight" defaultValue={String(project?.kidRule?.seatWeight ?? 0)} className={ui.input}>
+                <option value="0">No seat (lap or baby chair)</option>
+                <option value="0.5">Half a seat</option>
+                <option value="1">A full seat</option>
+              </select>
             </div>
           </div>
         )}

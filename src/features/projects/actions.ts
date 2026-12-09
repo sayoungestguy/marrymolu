@@ -7,6 +7,12 @@ import { getCurrentUser, getProjectContext } from "./context";
 import { inviteSchema, projectSchema, roleSchema } from "./schema";
 import type { ActionState } from "@/lib/action-state";
 
+const kidColumns = (p: { kidRuleEnabled: boolean; kidAgeLimit: number | null; kidSeatWeight: number }) => ({
+  kid_rule_enabled: p.kidRuleEnabled,
+  kid_age_limit: p.kidRuleEnabled ? p.kidAgeLimit : null,
+  kid_seat_weight: p.kidSeatWeight,
+});
+
 export async function createProject(_: ActionState, form: FormData): Promise<ActionState> {
   const parsed = projectSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
@@ -24,6 +30,7 @@ export async function createProject(_: ActionState, form: FormData): Promise<Act
     church_name: parsed.data.hasChurch ? parsed.data.churchName : null,
     church_address: parsed.data.hasChurch ? parsed.data.churchAddress : null,
     church_time: parsed.data.hasChurch ? parsed.data.churchTime : null,
+    ...kidColumns(parsed.data),
   });
   if (error) return { error: "Could not create the project." };
   redirect(`/p/${externalId}/dashboard`);
@@ -47,6 +54,7 @@ export async function updateProject(projectExternalId: string, _: ActionState, f
       church_name: parsed.data.hasChurch ? parsed.data.churchName : null,
       church_address: parsed.data.hasChurch ? parsed.data.churchAddress : null,
       church_time: parsed.data.hasChurch ? parsed.data.churchTime : null,
+      ...kidColumns(parsed.data),
     })
     .eq("id", ctx.id);
   if (error) return { error: "Could not save changes." };

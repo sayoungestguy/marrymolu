@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { FLOORPLAN_BUCKET, isValidFloorplanPath, missingNumberedTables } from "./floorplan";
-import { bulkDeleteSchema, bulkEventsSchema, floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
+import { bulkChildSchema, bulkDeleteSchema, bulkEventsSchema, bulkPrioritySchema, floorplanSchema, guestSchema, importGuestSchema, numberedTablesSchema, pairsSchema, positionsSchema, tableSchema, type ImportGuestInput } from "./schema";
+import { seatWeight } from "./headcount";
 import { guestKey, nameKey } from "./import";
 import { eventFlags, type ConstraintType, type GuestEvents } from "./types";
 import type { ActionState } from "@/lib/action-state";
@@ -44,8 +45,18 @@ function parseGuest(form: FormData) {
     rsvp: form.get("rsvp") ?? "pending",
     events: form.get("events") || undefined,
     plusOneOf: form.get("plusOneOf") ?? "",
+    churchPriority: form.get("churchPriority") ?? "",
+    banquetPriority: form.get("banquetPriority") ?? "",
+    isYoungChild: form.get("isYoungChild"),
   });
 }
+
+/** Priority only applies to events the guest is invited to. */
+const extraCols = (g: { events: GuestEvents; churchPriority: string | null; banquetPriority: string | null; isYoungChild: boolean }) => ({
+  church_priority: g.events === "banquet" ? null : g.churchPriority,
+  banquet_priority: g.events === "church" ? null : g.banquetPriority,
+  is_young_child: g.isYoungChild,
+});
 
 export async function createGuest(pid: string, _: ActionState, form: FormData): Promise<ActionState> {
   const { ctx, supabase } = await editable(pid);
@@ -55,7 +66,7 @@ export async function createGuest(pid: string, _: ActionState, form: FormData): 
   const plus = g.plusOneOf ? (await resolveIds(supabase, "seating_guests", ctx.id, [g.plusOneOf])).get(g.plusOneOf) : null;
   const { error } = await supabase.from("seating_guests").insert({
     project_id: ctx.id, name: g.name, side: g.side, relationship: g.relationship, group_label: g.groupLabel,
-    dietary: g.dietary, rsvp_status: g.rsvp, plus_one_of: plus ?? null, ...eventFlags(g.events),
+    dietary: g.dietary, rsvp_status: g.rsvp, plus_one_of: plus ?? null, ...eventFlags(g.events), ...extraCols(g),
   });
   if (error) return { error: "Could not add the guest." };
   refresh(pid);
@@ -74,7 +85,7 @@ export async function updateGuest(pid: string, guestId: string, _: ActionState, 
     .from("seating_guests")
     .update({
       name: g.name, side: g.side, relationship: g.relationship, group_label: g.groupLabel, dietary: g.dietary,
-      rsvp_status: g.rsvp, plus_one_of: g.plusOneOf ? (ids.get(g.plusOneOf) ?? null) : null, ...eventFlags(g.events),
+      rsvp_status: g.rsvp, plus_one_of: g.plusOneOf ? (ids.get(g.plusOneOf) ?? null) : null, ...eventFlags(g.events), ...extraCols(g),
     })
     .eq("id", ids.get(guestId)!);
   if (error) return { error: "Could not save the guest." };
@@ -233,7 +244,7 @@ export async function importGuests(pid: string, input: ImportGuestInput[], skipD
     .from("seating_guests")
     .insert(fresh.map((r) => ({
       project_id: ctx.id, name: r.name, side: r.side, relationship: r.relationship, group_label: r.groupLabel,
-      dietary: r.dietary, rsvp_status: r.rsvp, ...eventFlags(r.events),
+      dietary: r.dietary, rsvp_status: r.rsvp, ...eventFlags(r.events), ...extraCols(r),
     })))
     .select("id, name");
   if (error || !inserted || inserted.length !== fresh.length) {
@@ -251,8 +262,9 @@ export async function importGuests(pid: string, input: ImportGuestInput[], skipD
     if (!r.table || r.rsvp === "declined" || r.events === "church") return;
     const t = tableByName.get(nameKey(r.table))!;
     const n = used.get(t.id) ?? 0;
-    if (n >= t.capacity) { full.add(r.table); return; }
-    used.set(t.id, n + 1);
+    const w = seatWeight(r, ctx.project.kidRule);
+    if (n + w > t.capacity) { full.add(r.table); return; }
+    used.set(t.id, n + w);
     assignments.push({ project_id: ctx.id, guest_id: newIds[i], table_id: t.id });
   });
   if (assignments.length) {
@@ -384,4 +396,37 @@ export async function deleteGuests(pid: string, guestIds: string[]): Promise<{ e
   }
   refresh(pid);
   return { deleted };
+}
+
+/** Set church or banquet priority for many guests. */
+export async function setGuestPriority(pid: string, guestIds: string[], event: "church" | "banquet", priority: string | null): Promise<{ error?: string }> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = bulkPrioritySchema.safeParse({ guestIds, event, priority });
+  if (!parsed.success) return { error: "Invalid selection." };
+  const ids = [...(await resolveIds(supabase, "seating_guests", ctx.id, parsed.data.guestIds)).values()];
+  if (!ids.length) return { error: "Guests not found." };
+  const col = parsed.data.event === "church" ? "church_priority" : "banquet_priority";
+  const invited = parsed.data.event === "church" ? "attends_church" : "attends_banquet";
+  for (let i = 0; i < ids.length; i += 200) {
+    // Only guests invited to that event get a priority for it.
+    const { error } = await supabase.from("seating_guests").update({ [col]: parsed.data.priority }).in("id", ids.slice(i, i + 200)).eq(invited, true);
+    if (error) return { error: "Could not update the guests." };
+  }
+  refresh(pid);
+  return {};
+}
+
+/** Mark or unmark many guests as young children (kid rule). */
+export async function setYoungChild(pid: string, guestIds: string[], isYoungChild: boolean): Promise<{ error?: string }> {
+  const { ctx, supabase } = await editable(pid);
+  const parsed = bulkChildSchema.safeParse({ guestIds, isYoungChild });
+  if (!parsed.success) return { error: "Invalid selection." };
+  const ids = [...(await resolveIds(supabase, "seating_guests", ctx.id, parsed.data.guestIds)).values()];
+  if (!ids.length) return { error: "Guests not found." };
+  for (let i = 0; i < ids.length; i += 200) {
+    const { error } = await supabase.from("seating_guests").update({ is_young_child: parsed.data.isYoungChild }).in("id", ids.slice(i, i + 200));
+    if (error) return { error: "Could not update the guests." };
+  }
+  refresh(pid);
+  return {};
 }
